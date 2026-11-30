@@ -664,7 +664,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
   });
 
   function initMap(){
-    if(!window.maplibregl||!maplibregl.supported||!maplibregl.supported()){ document.getElementById('mapfallback').textContent='Tu navegador no puede mostrar el mapa interactivo. Elige tu localidad en el formulario.'; return; }
+    if(!window.maplibregl){ document.getElementById('mapfallback').textContent='Tu navegador no puede mostrar el mapa interactivo. Elige tu localidad en el formulario.'; return; }
     try{
       map=new maplibregl.Map({container:'map',style:CFG.mapStyle,center:[-74.09,4.66],zoom:9.6,minZoom:8.5,maxZoom:15,attributionControl:{compact:true},cooperativeGestures:true});
       map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
