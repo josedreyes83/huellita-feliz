@@ -1,0 +1,90 @@
+{
+  "name": "Huellita Feliz · Aviso WhatsApp por solicitud",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "huellita-solicitud",
+        "responseMode": "onReceived",
+        "options": { "allowedOrigins": "*" }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Webhook solicitud",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 300],
+      "webhookId": "huellita-solicitud"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normaliza el payload que envía Supabase (trigger notificar_solicitud)\nconst b = $input.first().json.body || $input.first().json;\nconst limpiar = t => String(t || '').replace(/\\D/g, '');\nlet tel = limpiar(b.telefono);\nif (tel.length === 10) tel = '57' + tel;              // Colombia\nconst rad = 'HF-' + String(b.radicado || 0).padStart(4, '0');\nconst nombre = String(b.nombre || '').trim().split(' ')[0] || 'hola';\nconst animal = b.animal && b.animal !== 'Orientación' ? b.animal : null;\nconst zona = b.zona_estado;\n\nlet msgAdoptante;\nif (b.evento === 'prueba') {\n  msgAdoptante = `Prueba de Huellita Feliz: el aviso automático funciona. (${rad})`;\n} else if (zona === 'stop') {\n  msgAdoptante = `Hola ${nombre}, gracias por escribir a Adopción Huellita Feliz 🐾. Recibimos tu solicitud ${rad}. Por ahora no hacemos entregas en ${b.upz || b.localidad || 'tu zona'} porque hay sobrepoblación de animales en calle y no podemos hacer seguimiento. Guardamos tus datos y te avisamos si cambia. Si quieres ser hogar de paso o voluntario, respóndenos a este mensaje.`;\n} else {\n  msgAdoptante = `Hola ${nombre}, gracias por querer adoptar${animal ? ' a ' + animal : ''} 🐾. Tu solicitud quedó registrada con el número ${rad}. La fundación la revisa en máximo ${b.horas || 72} horas y te escribimos por aquí para el siguiente paso (una conversación corta y una visita). Si tienes fotos del espacio donde vivirá, puedes enviarlas en este chat.`;\n}\n\nconst msgFundacion = `🐾 Nueva solicitud ${rad}\\n${b.nombre} · ${tel}\\nPeludito: ${animal || 'orientación'}\\nZona: ${b.upz || '-'} / ${b.localidad || '-'} (${zona || 'sin verificar'})${b.barrio ? ' · ' + b.barrio : ''}\\nPuntaje: ${b.puntaje ?? '-'}/10 · Estado: ${b.estado || 'nueva'}\\nPanel: https://huellita-feliz.vercel.app/admin.html`;\n\nreturn [{ json: { tel, telFundacion: limpiar(b.whatsapp_fundacion), rad, msgAdoptante, msgFundacion, raw: b } }];"
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Armar mensajes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v20.0/{{ $env.WA_PHONE_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $json.tel, type: 'text', text: { preview_url: false, body: $json.msgAdoptante } }) }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "WhatsApp → adoptante",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [540, 200],
+      "credentials": { "httpHeaderAuth": { "id": "REEMPLAZAR", "name": "Meta WhatsApp Bearer" } }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+          "conditions": [
+            { "id": "c1", "leftValue": "={{ $json.telFundacion }}", "rightValue": "", "operator": { "type": "string", "operation": "notEmpty", "singleValue": true } }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "¿Hay número de la fundación?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [540, 420]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v20.0/{{ $env.WA_PHONE_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $('Armar mensajes').item.json.telFundacion, type: 'text', text: { preview_url: false, body: $('Armar mensajes').item.json.msgFundacion } }) }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "WhatsApp → fundación",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [820, 380],
+      "credentials": { "httpHeaderAuth": { "id": "REEMPLAZAR", "name": "Meta WhatsApp Bearer" } }
+    }
+  ],
+  "connections": {
+    "Webhook solicitud": { "main": [[{ "node": "Armar mensajes", "type": "main", "index": 0 }]] },
+    "Armar mensajes": { "main": [[{ "node": "WhatsApp → adoptante", "type": "main", "index": 0 }, { "node": "¿Hay número de la fundación?", "type": "main", "index": 0 }]] },
+    "¿Hay número de la fundación?": { "main": [[{ "node": "WhatsApp → fundación", "type": "main", "index": 0 }], []] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {},
+  "tags": [{ "name": "huellita-feliz" }]
+}

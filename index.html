@@ -12,6 +12,7 @@
 <body>
 <title>Adopción Huellita Feliz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;1,6..12,400&display=swap">
 <style>
 /* Layout: una historia vertical. Intro fija (scrollytelling) → pasos → catálogo → mapa → formulario.
@@ -147,6 +148,15 @@ section.block{padding-block:clamp(3.5rem,8vw,6.5rem)}
 
 /* Mapa esquemático */
 .map-wrap{display:grid;grid-template-columns:1.2fr .8fr;gap:2rem;align-items:start}
+.map{height:540px;border-radius:var(--r);overflow:hidden;background:var(--line);position:relative}
+@media (max-width:600px){.map{height:400px}}
+.map .maplibregl-ctrl-attrib{font-size:10px}
+.map-fallback{position:absolute;inset:0;display:grid;place-items:center;padding:1.5rem;text-align:center;color:var(--ink-2)}
+.maplibregl-popup-content{font-family:var(--body);color:#1F1B18;border-radius:12px;padding:.7rem .9rem}
+.inline-actions{display:flex;gap:.6rem;flex-wrap:wrap}
+.inline-actions .btn{padding:.6rem 1rem;font-size:.92rem}
+.hint{font-size:.84rem;color:var(--ink-3)}
+.busy{opacity:.6;pointer-events:none}
 @media (max-width:860px){.map-wrap{grid-template-columns:1fr}}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(58px,auto);gap:6px;background:var(--line);padding:6px;border-radius:calc(var(--r) + 4px)}
 .tile{border:0;border-radius:12px;padding:.5rem .6rem;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:.15rem;min-width:0;min-height:58px;color:var(--ink);font-family:var(--display);font-weight:500;font-size:.86rem;line-height:1.15;background:var(--card);position:relative;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s}
@@ -404,14 +414,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
     <div class="sec-head rv">
       <span class="eyebrow">Zonas de entrega en Bogotá</span>
       <h2>Entregamos donde un peludito puede estar bien.</h2>
-      <p class="lead">No hacemos entregas en zonas con sobrepoblación de animales en calle: ahí el riesgo de abandono es más alto y la fundación no puede hacer seguimiento. Toca una localidad para ver su estado.</p>
+      <p class="lead">No hacemos entregas en zonas con sobrepoblación de animales en calle: ahí el riesgo de abandono es más alto y la fundación no puede hacer seguimiento. Toca una zona para ver su estado.</p>
     </div>
     <div class="map-wrap">
       <div class="rv">
-        <div class="tiles" id="tiles" role="group" aria-label="Mapa esquemático de localidades de Bogotá">
-          <div class="compass"><span>Occidente</span><span>Norte ↑</span><span>Oriente · cerros</span></div>
-        </div>
-        <p class="fine">Mapa esquemático: la posición de cada localidad es aproximada. En la versión final se muestra el mapa real por UPZ y tu dirección se verifica automáticamente.</p>
+        <div class="map" id="map" role="region" aria-label="Mapa de zonas de entrega por UPZ en Bogotá"><div class="map-fallback" id="mapfallback">Cargando el mapa de Bogotá…</div></div>
+        <p class="fine">Mapa por UPZ (las 112 zonas de planeamiento de Bogotá). Toca una zona para ver su estado; en el formulario tu dirección se verifica automáticamente contra este mapa.</p>
       </div>
       <div class="rv">
         <div class="legend">
@@ -420,7 +428,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
           <div><i style="background:var(--stop)"></i>Sin entregas: sobrepoblación de animales en calle</div>
         </div>
         <div class="zone-info" id="zoneinfo" aria-live="polite">
-          <h3>Elige una localidad</h3>
+          <h3>Toca una zona del mapa</h3>
           <p>Verás si entregamos ahí y qué necesitas para aplicar.</p>
         </div>
         <p class="fine">El estado de cada zona lo define la fundación según la población de animales en calle y puede cambiar. En Suba y Kennedy la decisión se toma barrio por barrio.</p>
@@ -454,9 +462,17 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
 
       <fieldset id="s2" hidden>
         <legend id="leg2">¿Dónde vivirá?</legend>
+        <label>Dirección de la casa
+          <input id="f-dir" name="direccion" type="text" placeholder="Ej. Calle 140 # 12-30" autocomplete="street-address">
+        </label>
+        <div class="inline-actions">
+          <button type="button" class="btn" id="verif"><svg class="paw"><use href="#pawicon"/></svg>Verificar mi zona</button>
+          <button type="button" class="btn ghost" id="geo">Usar mi ubicación</button>
+        </div>
+        <p class="hint">Solo usamos la dirección para saber en qué zona de Bogotá vivirá el peludito. Si prefieres no escribirla, elige tu localidad y barrio.</p>
         <div class="row">
           <label>Localidad
-            <select id="f-loc" name="localidad" required><option value="">Elige tu localidad</option></select>
+            <select id="f-loc" name="localidad"><option value="">Elige tu localidad</option></select>
           </label>
           <label>Barrio
             <input id="f-barrio" name="barrio" type="text" placeholder="Ej. Cedritos" autocomplete="address-level3">
@@ -470,7 +486,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
             <label><input type="radio" name="vivienda" value="finca" id="v3">Finca o lote</label>
           </div>
         </label>
-        <p class="err" id="e1">Elige tu localidad y tipo de vivienda para continuar.</p>
+        <p class="err" id="e1">Verifica tu dirección o elige tu localidad, y marca el tipo de vivienda.</p>
         <div class="actions"><button type="button" class="btn ghost" id="b1">Atrás</button><button type="button" class="btn" id="n1">Siguiente <svg class="paw"><use href="#pawicon"/></svg></button></div>
       </fieldset>
 
@@ -526,7 +542,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
   </div>
 </footer>
 
+<script src="config.js"></script>
 <script src="animales.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
@@ -534,20 +553,25 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
   document.documentElement.classList.add('js');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- Datos de ejemplo ---------- */
-  var PETS=(window.ANIMALES||[]).filter(function(a){return a.disponible!==false;}).map(function(a){
-    return {n:a.nombre, id:a.id, t:a.especie, edad:a.edad, tam:a.tamano, sexo:a.sexo||'', salud:a.salud||'', foto:a.foto, tiny:(a.foto||'').replace('.webp','-tiny.webp'), video:a.video, poster:a.poster, d:a.descripcion, prov:!!a.provisional, grupo:!!a.grupo, cant:a.cantidad||1, tags:a.tags||[]};
-  });
-  function petMedia(p,lazy){
-    if(p.video) return '<video src="'+p.video+'" poster="'+(p.poster||'')+'" muted loop playsinline autoplay preload="metadata" aria-label="Video de '+p.n+'"></video>';
-    return '<img src="'+p.foto+'" alt="'+p.n+'" '+(lazy?'loading="lazy" ':'')+'decoding="async" width="800" height="1000">';
+  /* ---------- Backend (Supabase) con respaldo local ---------- */
+  var CFG=window.HF_CONFIG||{};
+  var sb=null; try{ if(window.supabase&&CFG.supabaseUrl) sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey); }catch(e){ sb=null; }
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function toPet(a){
+    var foto=a.foto||''; return {n:a.nombre, id:a.id, t:a.especie, edad:a.edad, tam:a.tamano, sexo:a.sexo||'', salud:a.salud||'', foto:foto, tiny:(/^https?:/.test(foto)?'':foto.replace('.webp','-tiny.webp')), video:a.video, poster:a.poster, d:a.descripcion, prov:!!a.provisional, grupo:!!a.grupo, cant:a.cantidad||1, tags:a.tags||[]};
   }
-  var grid=document.getElementById('grid');
+  var PETS=(window.ANIMALES||[]).filter(function(a){return a.disponible!==false;}).map(toPet);
+  function petMedia(p,lazy){
+    if(p.video) return '<video src="'+esc(p.video)+'" poster="'+esc(p.poster||'')+'" muted loop playsinline autoplay preload="metadata" aria-label="Video de '+esc(p.n)+'"></video>';
+    return '<img src="'+esc(p.foto)+'" alt="'+esc(p.n)+'" '+(lazy?'loading="lazy" ':'')+'decoding="async" width="800" height="1000">';
+  }
+  var grid=document.getElementById('grid'), currentFilter='all';
   function renderPets(f){
-    var list=PETS.filter(function(p){return f==='all'||p.tags.indexOf(f)>-1;});
+    currentFilter=f||currentFilter;
+    var list=PETS.filter(function(p){return currentFilter==='all'||p.tags.indexOf(currentFilter)>-1;});
     grid.innerHTML = list.length ? list.map(function(p,i){
-      var meta='<span>'+(p.grupo?'tamaño adulto '+p.tam:'tamaño adulto '+p.tam)+'</span>'+(p.sexo?'<span>'+p.sexo+'</span>':'')+(p.grupo?'':'<span>'+(p.t==='gato'?'gato':'perro')+' criollo</span>');
-      return '<article class="pet rv in"><div class="photo" style="background-image:url('+p.tiny+')"><span class="tag">'+(p.grupo?'Camada':(p.t==='gato'?'Gato':'Perro'))+'</span>'+petMedia(p,i>2)+(p.grupo?'<span class="count">'+p.cant+' peluditos</span>':'')+'</div><div class="body"><h3>'+p.n+'<small>'+p.edad+'</small></h3>'+(p.prov?'<span class="prov">Nombre provisional: tú eliges el definitivo.</span>':'')+'<div class="meta">'+meta+'</div><p>'+p.d+'</p>'+(p.salud?'<div class="salud"><svg class="paw"><use href="#pawicon"/></svg><span>'+p.salud+'</span></div>':'')+'<a class="btn" href="#adoptar" data-pet="'+p.n+'"><svg class="paw"><use href="#pawicon"/></svg>Quiero conocer a '+p.n+'</a></div></article>';
+      var meta='<span>tamaño adulto '+esc(p.tam)+'</span>'+(p.sexo?'<span>'+esc(p.sexo)+'</span>':'')+(p.grupo?'':'<span>'+(p.t==='gato'?'gato':'perro')+' criollo</span>');
+      return '<article class="pet rv in"><div class="photo"'+(p.tiny?' style="background-image:url('+esc(p.tiny)+')"':'')+'><span class="tag">'+(p.grupo?'Camada':(p.t==='gato'?'Gato':'Perro'))+'</span>'+petMedia(p,i>2)+(p.grupo?'<span class="count">'+p.cant+' peluditos</span>':'')+'</div><div class="body"><h3>'+esc(p.n)+'<small>'+esc(p.edad)+'</small></h3>'+(p.prov?'<span class="prov">Nombre provisional: tú eliges el definitivo.</span>':'')+'<div class="meta">'+meta+'</div><p>'+esc(p.d)+'</p>'+(p.salud?'<div class="salud"><svg class="paw"><use href="#pawicon"/></svg><span>'+esc(p.salud)+'</span></div>':'')+'<a class="btn" href="#adoptar" data-pet="'+esc(p.n)+'"><svg class="paw"><use href="#pawicon"/></svg>Quiero conocer a '+esc(p.n)+'</a></div></article>';
     }).join('') : '<div class="empty">Por ahora no hay peluditos con ese filtro. Vuelve pronto o déjanos tu solicitud y te avisamos.</div>';
   }
   renderPets('all');
@@ -561,7 +585,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
   var petInput=document.getElementById('f-pet'), picker=document.getElementById('picker');
   function renderPicker(){
     picker.innerHTML = PETS.map(function(p){
-      return '<button type="button" class="pick" role="radio" aria-checked="false" data-pick="'+p.n+'"><span class="av"><img src="'+p.foto+'" alt="" loading="lazy" width="72" height="72"></span><strong>'+p.n+'</strong><small>'+(p.grupo?p.cant+' peluditos':(p.t==='gato'?'Gato':'Perro'))+' · '+p.edad+'</small></button>';
+      return '<button type="button" class="pick" role="radio" aria-checked="false" data-pick="'+esc(p.n)+'"><span class="av"><img src="'+esc(p.foto)+'" alt="" loading="lazy" width="72" height="72"></span><strong>'+esc(p.n)+'</strong><small>'+(p.grupo?p.cant+' peluditos':(p.t==='gato'?'Gato':'Perro'))+' · '+esc(p.edad)+'</small></button>';
     }).join('') + '<button type="button" class="pick any" role="radio" aria-checked="false" data-pick="orientacion"><span class="av">?</span><strong>Aún no sé</strong><small>Quiero que me orienten</small></button>';
   }
   renderPicker();
@@ -570,61 +594,122 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
     picker.querySelectorAll('.pick').forEach(function(b){b.setAttribute('aria-checked',String(b.dataset.pick===name));});
     document.getElementById('e0').classList.remove('show');
     var p=PETS.filter(function(x){return x.n===name})[0];
-    var who = p ? (p.sexo==='hembra'?'a ':'a ')+p.n : 'al peludito';
     document.getElementById('leg2').textContent = p ? '¿Dónde vivirá '+p.n+'?' : '¿Dónde vivirá?';
-    document.getElementById('leg3').textContent = p ? 'Cuéntanos del hogar que recibirá '+who : 'Cuéntanos del hogar que lo recibirá';
+    document.getElementById('leg3').textContent = p ? 'Cuéntanos del hogar que recibirá a '+p.n : 'Cuéntanos del hogar que lo recibirá';
   }
   picker.addEventListener('click',function(e){var b=e.target.closest('[data-pick]'); if(b) choosePet(b.dataset.pick);});
   grid.addEventListener('click',function(e){
     var a=e.target.closest('[data-pet]'); if(!a) return;
     choosePet(a.dataset.pet); show(1);
   });
-
-  /* ---------- Localidades (cartograma) ---------- */
-  var ZONES = [
-    {n:'Suba', s:'wait', c:'1/3', r:'1/3', note:'Depende del barrio: en algunos sectores de Suba hay sobrepoblación de animales en calle. Dinos tu barrio y te confirmamos.'},
-    {n:'Usaquén', s:'go', c:'3/5', r:'1/3', note:'Entrega activa. Visita de verificación en la primera semana.'},
-    {n:'Engativá', s:'go', c:'1/2', r:'3/4', note:'Entrega activa.'},
-    {n:'Barrios Unidos', s:'go', c:'2/3', r:'3/4', note:'Entrega activa.'},
-    {n:'Chapinero', s:'go', c:'3/5', r:'3/4', note:'Entrega activa. Muchos apartamentos: pedimos foto del balcón o ventanas con malla.'},
-    {n:'Fontibón', s:'go', c:'1/2', r:'4/5', note:'Entrega activa.'},
-    {n:'Teusaquillo', s:'go', c:'2/3', r:'4/5', note:'Entrega activa.'},
-    {n:'Santa Fe', s:'go', c:'3/4', r:'4/5', note:'Entrega activa.'},
-    {n:'La Candelaria', s:'go', c:'4/5', r:'4/5', note:'Entrega activa.'},
-    {n:'Kennedy', s:'wait', c:'1/2', r:'5/6', note:'Depende del barrio: en algunos sectores de Kennedy hay sobrepoblación de animales en calle. Dinos tu barrio y te confirmamos.'},
-    {n:'Puente Aranda', s:'go', c:'2/3', r:'5/6', note:'Entrega activa.'},
-    {n:'Los Mártires', s:'go', c:'3/4', r:'5/6', note:'Entrega activa.'},
-    {n:'San Cristóbal', s:'go', c:'4/5', r:'5/7', note:'Entrega activa.'},
-    {n:'Bosa', s:'stop', c:'1/2', r:'6/7', note:'Sin entregas: zona con sobrepoblación de animales en calle. Puedes aplicar como hogar de paso o voluntario.'},
-    {n:'Tunjuelito', s:'stop', c:'2/3', r:'6/7', note:'Sin entregas: zona con sobrepoblación de animales en calle.'},
-    {n:'Antonio Nariño', s:'go', c:'3/4', r:'6/7', note:'Entrega activa.'},
-    {n:'Ciudad Bolívar', s:'stop', c:'1/3', r:'7/8', note:'Sin entregas: zona con sobrepoblación de animales en calle. Aquí la fundación prioriza jornadas de esterilización.'},
-    {n:'Usme', s:'stop', c:'3/4', r:'7/8', note:'Sin entregas: zona con sobrepoblación de animales en calle.'},
-    {n:'Rafael Uribe Uribe', s:'go', c:'4/5', r:'7/8', note:'Entrega activa.'},
-    {n:'Soacha', s:'stop', c:'1/3', r:'8/9', note:'Municipio vecino. Sin entregas: zona con sobrepoblación de animales en calle.'},
-    {n:'Sumapaz', s:'wait', c:'3/5', r:'8/9', note:'Zona rural. Se revisa caso a caso.'}
-  ];
-  var LABEL={go:'Entrega activa',wait:'Depende del barrio',stop:'Sin entregas'};
-  var tiles=document.getElementById('tiles'), zi=document.getElementById('zoneinfo');
-  ZONES.forEach(function(z){
-    var b=document.createElement('button'); b.type='button'; b.className='tile '+z.s; b.style.gridColumn=z.c; b.style.gridRow=z.r; b.setAttribute('aria-pressed','false');
-    b.innerHTML='<span>'+z.n+'</span><small>'+LABEL[z.s]+'</small>';
-    b.addEventListener('click',function(){
-      tiles.querySelectorAll('.tile').forEach(function(t){t.setAttribute('aria-pressed','false')}); b.setAttribute('aria-pressed','true');
-      zi.innerHTML='<h3>'+z.n+'</h3><span class="status '+z.s+'"><svg class="paw"><use href="#pawicon"/></svg>'+LABEL[z.s]+'</span><p>'+z.note+'</p>'+(z.s!=='stop'?'<a class="btn" href="#adoptar" data-loc="'+z.n+'" style="width:max-content;margin-top:.4rem">Aplicar desde '+z.n+'</a>':'');
+  // Catálogo vivo desde Supabase (si responde, reemplaza el respaldo local)
+  if(sb){
+    sb.from('animales').select('*').eq('disponible',true).order('orden').then(function(r){
+      if(r.error||!r.data||!r.data.length) return;
+      PETS=r.data.map(toPet); renderPets(); renderPicker(); if(petInput.value) choosePet(petInput.value);
     });
-    tiles.appendChild(b);
-  });
-  zi.addEventListener('click',function(e){var a=e.target.closest('[data-loc]'); if(a){loc.value=a.dataset.loc; loc.dispatchEvent(new Event('change'));}});
-  var loc=document.getElementById('f-loc');
-  ZONES.forEach(function(z){var o=document.createElement('option');o.value=z.n;o.textContent=z.n;loc.appendChild(o);});
-  var zr=document.getElementById('zoneresult');
-  loc.addEventListener('change',function(){
-    var z=ZONES.filter(function(x){return x.n===loc.value})[0];
+  }
+
+  /* ---------- Zonas por UPZ ---------- */
+  var LABEL={go:'Entrega activa',wait:'Depende del barrio',stop:'Sin entregas'};
+  var COLOR={go:'#3F7D4E',wait:'#C98B1E',stop:'#B5433B'};
+  var NOTA={go:'Entrega activa.',wait:'Depende del barrio: la fundación confirma con tu dirección.',stop:'Sin entregas: zona con sobrepoblación de animales en calle.'};
+  var STOP_LOC=['Bosa','Ciudad Bolívar','Usme','Tunjuelito'], WAIT_LOC=['Suba','Kennedy'];
+  var UPZ=null, ZONAS={}, LOCALIDADES={}, map=null, zona=null; // zona = resultado verificado para la solicitud
+  function estadoPorLocalidad(l){ return STOP_LOC.indexOf(l)>-1?'stop':WAIT_LOC.indexOf(l)>-1?'wait':'go'; }
+  var zi=document.getElementById('zoneinfo'), loc=document.getElementById('f-loc'), zr=document.getElementById('zoneresult');
+
+  function pointInRing(pt,ring){var x=pt[0],y=pt[1],inside=false;for(var i=0,j=ring.length-1;i<ring.length;j=i++){var xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi)) inside=!inside;}return inside;}
+  function pointInPoly(pt,geom){
+    var polys=geom.type==='Polygon'?[geom.coordinates]:geom.coordinates;
+    for(var k=0;k<polys.length;k++){var rings=polys[k]; if(pointInRing(pt,rings[0])){var hole=false;for(var h=1;h<rings.length;h++){if(pointInRing(pt,rings[h])){hole=true;break;}} if(!hole) return true;}}
+    return false;
+  }
+  function upzEn(lng,lat){ if(!UPZ) return null; for(var i=0;i<UPZ.features.length;i++){var f=UPZ.features[i]; if(pointInPoly([lng,lat],f.geometry)) return f.properties;} return null; }
+  function zonaInfo(p){ return {upz:p.upz, nombre:p.nombre, localidad:p.localidad, estado:p.estado||estadoPorLocalidad(p.localidad), nota:p.nota||NOTA[p.estado||estadoPorLocalidad(p.localidad)]}; }
+
+  function mostrarZona(z){
+    zi.innerHTML='<h3>'+esc(z.nombre)+'</h3><span class="status '+z.estado+'"><svg class="paw"><use href="#pawicon"/></svg>'+LABEL[z.estado]+'</span><p>UPZ '+esc(z.upz)+' · '+esc(z.localidad)+'</p><p>'+esc(z.nota)+'</p>'+(z.estado!=='stop'?'<a class="btn" href="#adoptar" data-upz="'+z.upz+'" style="width:max-content;margin-top:.4rem">Aplicar desde '+esc(z.nombre)+'</a>':'');
+  }
+  zi.addEventListener('click',function(e){var a=e.target.closest('[data-upz]'); if(a){ var f=UPZ&&UPZ.features.filter(function(x){return String(x.properties.upz)===a.dataset.upz})[0]; if(f){ setZona(zonaInfo(f.properties),null,null); loc.value=f.properties.localidad; } }});
+
+  function setZona(z,lat,lng){
+    zona=z?{upz:z.upz,upz_nombre:z.nombre,localidad:z.localidad,estado:z.estado,lat:lat,lng:lng}:null;
     zr.className='zone-result'; if(!z) return;
-    zr.classList.add(z.s);
-    var msg={go:'Entregamos en '+z.n+'. Puedes continuar con tu solicitud.',wait:'En '+z.n+' depende del barrio. Escribe tu barrio arriba y continúa; la fundación te confirma antes de la visita.',stop:'No entregamos en '+z.n+' por la sobrepoblación de animales en calle. Puedes dejar tus datos para avisarte si cambia, o aplicar como hogar de paso.'}[z.s];
-    zr.innerHTML='<strong>'+LABEL[z.s]+'</strong><span>'+msg+'</span>';
+    zr.classList.add(z.estado);
+    var donde=z.upz?z.nombre+' ('+z.localidad+')':z.localidad;
+    var msg={go:'Entregamos en '+donde+'. Puedes continuar con tu solicitud.',wait:'En '+donde+' depende del barrio. Escribe tu barrio y continúa; la fundación te confirma antes de la visita.',stop:'No entregamos en '+donde+' por la sobrepoblación de animales en calle. Puedes dejar tus datos para avisarte si cambia, o aplicar como hogar de paso.'}[z.estado];
+    zr.innerHTML='<strong>'+LABEL[z.estado]+(z.upz?' · UPZ '+esc(z.nombre):'')+'</strong><span>'+esc(msg)+'</span>';
+    document.getElementById('e1').classList.remove('show');
+  }
+
+  function cargarZonas(){
+    var pGeo=fetch('data-upz.geojson').then(function(r){return r.json()});
+    var pDb=sb?sb.from('zonas').select('upz,nombre,localidad,estado,nota').then(function(r){return r.error?[]:r.data}):Promise.resolve([]);
+    return Promise.all([pGeo,pDb]).then(function(res){
+      UPZ=res[0]; res[1].forEach(function(z){ZONAS[z.upz]=z;});
+      UPZ.features.forEach(function(f){var p=f.properties,z=ZONAS[p.upz]; p.estado=z?z.estado:estadoPorLocalidad(p.localidad); p.nota=z?z.nota:NOTA[p.estado]; if(z) p.nombre=z.nombre;
+        var L=LOCALIDADES[p.localidad]=LOCALIDADES[p.localidad]||{go:0,wait:0,stop:0}; L[p.estado]++; });
+      // selector de localidad
+      Object.keys(LOCALIDADES).sort().forEach(function(l){var o=document.createElement('option');o.value=l;o.textContent=l;loc.appendChild(o);});
+      ['Soacha'].forEach(function(l){var o=document.createElement('option');o.value=l;o.textContent=l+' (municipio vecino)';loc.appendChild(o);});
+      initMap();
+    }).catch(function(){ document.getElementById('mapfallback').textContent='No pudimos cargar el mapa. Elige tu localidad en el formulario y te confirmamos la zona.'; });
+  }
+  function estadoLocalidad(l){ if(l==='Soacha') return 'stop'; var L=LOCALIDADES[l]; if(!L) return estadoPorLocalidad(l); if(L.go===0&&L.wait===0) return 'stop'; if(L.wait>0||L.stop>0) return 'wait'; return 'go'; }
+  loc.addEventListener('change',function(){
+    if(!loc.value){ setZona(null); return; }
+    if(zona&&zona.upz&&zona.localidad===loc.value) return; // ya verificada por dirección
+    var e=estadoLocalidad(loc.value); setZona({upz:null,nombre:loc.value,localidad:loc.value,estado:e,nota:NOTA[e]},null,null);
+  });
+
+  function initMap(){
+    if(!window.maplibregl||!maplibregl.supported||!maplibregl.supported()){ document.getElementById('mapfallback').textContent='Tu navegador no puede mostrar el mapa interactivo. Elige tu localidad en el formulario.'; return; }
+    try{
+      map=new maplibregl.Map({container:'map',style:CFG.mapStyle,center:[-74.09,4.66],zoom:9.6,minZoom:8.5,maxZoom:15,attributionControl:{compact:true},cooperativeGestures:true});
+      map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+      map.on('load',function(){
+        document.getElementById('mapfallback').remove();
+        map.addSource('upz',{type:'geojson',data:UPZ});
+        map.addLayer({id:'upz-fill',type:'fill',source:'upz',paint:{'fill-color':['match',['get','estado'],'go',COLOR.go,'wait',COLOR.wait,COLOR.stop],'fill-opacity':['case',['boolean',['feature-state','hover'],false],.75,.45]}});
+        map.addLayer({id:'upz-line',type:'line',source:'upz',paint:{'line-color':'#FBF8F3','line-width':1}});
+        var hovered=null;
+        map.on('mousemove','upz-fill',function(e){ map.getCanvas().style.cursor='pointer'; var id=e.features[0].id; if(hovered!==null&&hovered!==id) map.setFeatureState({source:'upz',id:hovered},{hover:false}); hovered=id; map.setFeatureState({source:'upz',id:id},{hover:true}); });
+        map.on('mouseleave','upz-fill',function(){ map.getCanvas().style.cursor=''; if(hovered!==null) map.setFeatureState({source:'upz',id:hovered},{hover:false}); hovered=null; });
+        map.on('click','upz-fill',function(e){ var z=zonaInfo(e.features[0].properties); mostrarZona(z); new maplibregl.Popup({closeButton:false,offset:8}).setLngLat(e.lngLat).setHTML('<strong>'+esc(z.nombre)+'</strong><br>'+LABEL[z.estado]).addTo(map); });
+      });
+      map.on('error',function(){});
+    }catch(err){ document.getElementById('mapfallback').textContent='No pudimos cargar el mapa. Elige tu localidad en el formulario.'; }
+  }
+  // ids numéricos para feature-state
+  var _origFetch=cargarZonas; cargarZonas=function(){ return _origFetch().then(function(){ if(UPZ) UPZ.features.forEach(function(f,i){f.id=i;}); }); };
+  cargarZonas();
+
+  /* ---------- Verificación de dirección ---------- */
+  var marker=null;
+  function ubicar(lng,lat,origen){
+    var p=upzEn(lng,lat);
+    if(!p){ setZona(null); zr.className='zone-result wait'; zr.innerHTML='<strong>No encontramos esa dirección dentro de Bogotá</strong><span>Revisa la dirección o elige tu localidad y barrio abajo.</span>'; return; }
+    var z=zonaInfo(p); setZona(z,lat,lng); loc.value=p.localidad;
+    if(map){ if(marker) marker.remove(); marker=new maplibregl.Marker({color:'#D8782E'}).setLngLat([lng,lat]).addTo(map); mostrarZona(z); }
+  }
+  function geocodificar(q){
+    var url='https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=co&accept-language=es&bounded=1&viewbox=-74.26,4.86,-73.95,4.40&q='+encodeURIComponent(q+', Bogotá, Colombia');
+    return fetch(url,{headers:{'Accept':'application/json'}}).then(function(r){return r.json()}).then(function(d){ return d&&d[0]?{lat:+d[0].lat,lng:+d[0].lon}:null; });
+  }
+  document.getElementById('verif').addEventListener('click',function(){
+    var dir=document.getElementById('f-dir').value.trim(), btn=this;
+    if(!dir){ zr.className='zone-result wait'; zr.innerHTML='<strong>Escribe la dirección</strong><span>Por ejemplo: Calle 140 # 12-30, o el nombre del conjunto y el barrio.</span>'; return; }
+    btn.classList.add('busy');
+    var q=dir+(document.getElementById('f-barrio').value?', '+document.getElementById('f-barrio').value:'');
+    geocodificar(q).then(function(r){ if(!r) throw 0; ubicar(r.lng,r.lat,'direccion'); })
+      .catch(function(){ setZona(null); zr.className='zone-result wait'; zr.innerHTML='<strong>No pudimos ubicar esa dirección</strong><span>Intenta con el formato "Calle 140 # 12-30" o elige tu localidad y barrio abajo; la fundación confirma la zona.</span>'; })
+      .then(function(){ btn.classList.remove('busy'); });
+  });
+  document.getElementById('geo').addEventListener('click',function(){
+    var btn=this; if(!navigator.geolocation){ zr.className='zone-result wait'; zr.innerHTML='<strong>Tu navegador no permite ubicación</strong><span>Escribe la dirección o elige tu localidad.</span>'; return; }
+    btn.classList.add('busy');
+    navigator.geolocation.getCurrentPosition(function(pos){ btn.classList.remove('busy'); ubicar(pos.coords.longitude,pos.coords.latitude,'gps'); },function(){ btn.classList.remove('busy'); zr.className='zone-result wait'; zr.innerHTML='<strong>No obtuvimos tu ubicación</strong><span>Escribe la dirección o elige tu localidad y barrio.</span>'; },{enableHighAccuracy:true,timeout:10000});
   });
 
   /* ---------- Formulario por pasos (huellas) ---------- */
@@ -635,29 +720,54 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
     document.getElementById('form').scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
   }
   function checked(name){return !!document.querySelector('input[name="'+name+'"]:checked');}
+  function val(name){var el=document.querySelector('input[name="'+name+'"]:checked');return el?el.value:null;}
   document.getElementById('n0').addEventListener('click',function(){
     var ok=!!petInput.value; document.getElementById('e0').classList.toggle('show',!ok); if(ok) show(2);
   });
   document.getElementById('n1').addEventListener('click',function(){
-    var ok=loc.value && checked('vivienda'); document.getElementById('e1').classList.toggle('show',!ok); if(ok) show(3);
+    var ok=(zona||loc.value) && checked('vivienda'); document.getElementById('e1').classList.toggle('show',!ok); if(ok) show(3);
   });
   document.getElementById('b1').addEventListener('click',function(){show(1)});
   document.getElementById('b2').addEventListener('click',function(){show(2)});
-  document.getElementById('form').addEventListener('submit',function(e){
-    e.preventDefault();
-    var ok=document.getElementById('f-nombre').value.trim() && document.getElementById('f-tel').value.trim() && checked('horas') && checked('otros') && checked('arriendo') && document.getElementById('f-ok').checked;
-    document.getElementById('e2').classList.toggle('show',!ok); if(!ok) return;
-    steps[3].hidden=true; document.querySelector('.progress').hidden=true;
-    var z=ZONES.filter(function(x){return x.n===loc.value})[0];
-    var p=PETS.filter(function(x){return x.n===petInput.value})[0];
+
+  function mostrarDone(p,z,radicado){
     var t=document.getElementById('done-title'), x=document.getElementById('done-text');
-    if(z&&z.s==='stop'){t.textContent='Gracias, te avisaremos';x.textContent='Por ahora no entregamos en '+z.n+'. Guardamos tus datos y te escribimos por WhatsApp si la zona cambia o si quieres ser hogar de paso.';}
-    else { t.textContent = p ? '¡Tu huella quedó junto a la de '+p.n+'!' : '¡Tu huella quedó registrada!'; x.textContent = (p ? 'Recibimos tu solicitud para adoptar a '+p.n+'. ' : 'Recibimos tu solicitud. ')+'Te escribimos por WhatsApp en los próximos minutos con el número de radicado; la fundación la revisa en máximo 72 horas.'; }
+    var rad=radicado?' Tu número de radicado es '+radicado+'.':'';
+    if(z&&z.estado==='stop'){t.textContent='Gracias, te avisaremos';x.textContent='Por ahora no entregamos en '+(z.upz_nombre||z.localidad)+'. Guardamos tus datos y te escribimos por WhatsApp si la zona cambia o si quieres ser hogar de paso.'+rad;}
+    else { t.textContent = p ? '¡Tu huella quedó junto a la de '+p.n+'!' : '¡Tu huella quedó registrada!'; x.textContent = (p ? 'Recibimos tu solicitud para adoptar a '+p.n+'.' : 'Recibimos tu solicitud.')+rad+' Te escribimos por WhatsApp; la fundación la revisa en máximo 72 horas.'; }
+    steps[3].hidden=true; document.querySelector('.progress').hidden=true;
     var d=document.getElementById('done'); d.classList.add('show');
     if(window.gsap&&!reduced){gsap.fromTo(d.querySelector('svg'),{scale:.4,rotate:-20,opacity:0},{scale:1,rotate:0,opacity:1,duration:.6,ease:'back.out(1.7)'});}
+  }
+  document.getElementById('form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var nombre=document.getElementById('f-nombre').value.trim(), tel=document.getElementById('f-tel').value.replace(/\D/g,'');
+    var ok=nombre && tel.length>=10 && checked('horas') && checked('otros') && checked('arriendo') && document.getElementById('f-ok').checked;
+    document.getElementById('e2').classList.toggle('show',!ok); if(!ok) return;
+    var p=PETS.filter(function(x){return x.n===petInput.value})[0];
+    var z=zona||(loc.value?{upz:null,upz_nombre:null,localidad:loc.value,estado:estadoLocalidad(loc.value)}:null);
+    var payload={
+      animal_id:p?p.id:null, animal_nombre:p?p.n:'Orientación',
+      localidad:z?z.localidad:null, barrio:document.getElementById('f-barrio').value.trim()||null, direccion:document.getElementById('f-dir').value.trim()||null,
+      upz:z?z.upz:null, upz_nombre:z?z.upz_nombre:null, zona_estado:z?z.estado:null, lat:z?z.lat:null, lng:z?z.lng:null,
+      vivienda:val('vivienda'), horas_solo:val('horas'), otros_animales:val('otros'), arriendo:val('arriendo'),
+      motivo:document.getElementById('f-why').value.trim()||null,
+      nombre:nombre, telefono:tel, habeas:true, origen:'web'
+    };
+    var btn=document.getElementById('send'); btn.classList.add('busy'); btn.textContent='Enviando…';
+    var done=function(rad){ btn.classList.remove('busy'); mostrarDone(p,z,rad); };
+    if(!sb){ done(null); return; }
+    sb.from('solicitudes').insert(payload).select('radicado').single().then(function(r){
+      if(r.error) throw r.error; done('HF-'+String(r.data.radicado).padStart(4,'0'));
+    }).catch(function(){
+      btn.classList.remove('busy'); btn.innerHTML='Enviar solicitud <svg class="paw"><use href="#pawicon"/></svg>';
+      var e2=document.getElementById('e2'); e2.textContent='No pudimos guardar tu solicitud en este momento. Intenta de nuevo en un minuto'+(CFG.whatsappFundacion?' o escríbenos por WhatsApp al '+CFG.whatsappFundacion:'')+'.'; e2.classList.add('show');
+    });
   });
   document.getElementById('again').addEventListener('click',function(){
-    document.getElementById('form').reset(); zr.className='zone-result'; choosePet(''); document.getElementById('done').classList.remove('show'); document.querySelector('.progress').hidden=false; show(1);
+    document.getElementById('form').reset(); setZona(null); choosePet(''); if(marker){marker.remove();marker=null;}
+    var btn=document.getElementById('send'); btn.innerHTML='Enviar solicitud <svg class="paw"><use href="#pawicon"/></svg>';
+    document.getElementById('done').classList.remove('show'); document.querySelector('.progress').hidden=false; show(1);
   });
 
   /* ---------- Reveal ---------- */

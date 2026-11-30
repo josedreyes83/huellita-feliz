@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · Huellita Feliz</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23D8782E'%3E%3Cellipse cx='12' cy='15.5' rx='5.2' ry='4.6'/%3E%3Cellipse cx='5.2' cy='10.5' rx='2.2' ry='2.8'/%3E%3Cellipse cx='9.3' cy='6.3' rx='2.2' ry='2.9'/%3E%3Cellipse cx='14.7' cy='6.3' rx='2.2' ry='2.9'/%3E%3Cellipse cx='18.8' cy='10.5' rx='2.2' ry='2.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700&display=swap">
+<style>
+/* Panel de triage: herramienta de trabajo, pensada para usarse desde el celular de noche. */
+:root{
+  --paper:#FBF8F3; --ink:#1F1B18; --ink-2:#5E554D; --ink-3:#9A9088; --line:#E6DFD6;
+  --dog:#D8782E; --dog-deep:#B45E1E; --dog-soft:#F6E1CF;
+  --go:#3F7D4E; --go-soft:#DDEBDF; --wait:#C98B1E; --wait-soft:#F6E8CC; --stop:#B5433B; --stop-soft:#F3DAD7;
+  --info:#3B6EA8; --info-soft:#DCE7F5;
+  --card:#FFFFFF; --shadow:0 6px 20px rgba(31,27,24,.07);
+  --display:"Fredoka","Nunito Sans",system-ui,sans-serif; --body:"Nunito Sans","Segoe UI",system-ui,sans-serif; --r:14px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --paper:#171412; --ink:#F3EDE6; --ink-2:#C9BFB5; --ink-3:#8A8078; --line:#2E2823;
+  --dog:#E8893C; --dog-deep:#F2A765; --dog-soft:#3A2819;
+  --go:#7FC08E; --go-soft:#1F3425; --wait:#E0A94A; --wait-soft:#3A2E14; --stop:#E2766E; --stop-soft:#3F1F1D;
+  --info:#8FB4E8; --info-soft:#1E2C40;
+  --card:#211D1A; --shadow:0 6px 20px rgba(0,0,0,.35); color-scheme:dark } }
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+.paw{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:currentColor}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:0;border-radius:999px;padding:.6rem 1.05rem;font-family:var(--display);font-weight:600;font-size:.95rem;background:var(--dog);color:#fff;min-height:42px;text-decoration:none;transition:transform .15s cubic-bezier(.2,.8,.2,1),background .15s}
+.btn:hover{background:var(--dog-deep)} .btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)} .btn.ghost:hover{background:var(--card)}
+.btn.sm{min-height:36px;padding:.4rem .8rem;font-size:.86rem}
+.btn.wa{background:#1FA855} .btn.wa:hover{background:#178A45}
+.btn.danger{background:transparent;color:var(--stop);border:1.5px solid var(--stop-soft)}
+.btn[disabled]{opacity:.5;cursor:default}
+label{display:grid;gap:.3rem;font-size:.86rem;font-weight:600;color:var(--ink-2)}
+input,select,textarea{font-size:16px;padding:.6rem .8rem;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--dog);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--dog) 25%,transparent)}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem} @media (max-width:560px){.row{grid-template-columns:1fr}}
+.check{display:flex;align-items:center;gap:.5rem;font-weight:500;color:var(--ink)} .check input{width:auto;min-height:0;accent-color:var(--dog)}
+.msg{border-radius:10px;padding:.7rem .9rem;font-size:.9rem;display:none} .msg.show{display:block}
+.msg.ok{background:var(--go-soft);color:var(--go)} .msg.err{background:var(--stop-soft);color:var(--stop)} .msg.info{background:var(--info-soft);color:var(--info)}
+.pill{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.2rem .65rem;font-family:var(--display);font-weight:500;font-size:.78rem;white-space:nowrap}
+.pill.go{background:var(--go-soft);color:var(--go)} .pill.wait{background:var(--wait-soft);color:var(--wait)} .pill.stop{background:var(--stop-soft);color:var(--stop)}
+.pill.nueva{background:var(--info-soft);color:var(--info)} .pill.preaprobada{background:var(--go-soft);color:var(--go)} .pill.entrevista,.pill.visita{background:var(--wait-soft);color:var(--wait)}
+.pill.adoptado{background:var(--dog-soft);color:var(--dog-deep)} .pill.rechazada{background:var(--stop-soft);color:var(--stop)} .pill.lista_espera{background:var(--line);color:var(--ink-2)}
+.score{font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* Login */
+.login{min-height:100%;display:grid;place-items:center;padding:1.5rem}
+.login .card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:1.8rem;width:min(100%,420px);display:grid;gap:1rem}
+.login .brand{display:flex;align-items:center;gap:.6rem;font-family:var(--display);font-weight:600;font-size:1.1rem}
+.login .brand svg{width:40px;height:40px}
+
+/* App */
+.app{display:none;min-height:100%}
+.app.show{display:block}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:.8rem;min-height:58px;flex-wrap:wrap}
+.top .brand{display:flex;align-items:center;gap:.5rem;font-family:var(--display);font-weight:600} .top .brand svg{width:30px;height:30px}
+.tabs{display:flex;gap:.2rem;margin-left:auto;overflow-x:auto}
+.tab{border:0;background:transparent;color:var(--ink-2);padding:.5rem .8rem;border-radius:999px;font-family:var(--display);font-weight:500;min-height:40px;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.who{font-size:.8rem;color:var(--ink-3);display:flex;align-items:center;gap:.5rem}
+.who button{background:none;border:0;color:var(--dog-deep);font-weight:600;min-height:40px}
+main{padding-block:1.2rem 3rem}
+.view{display:none} .view.show{display:block}
+.summary{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.summary button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:.4rem .9rem;min-height:40px;font-family:var(--display);font-weight:500;display:inline-flex;gap:.5rem;align-items:center;color:var(--ink-2)}
+.summary button b{font-weight:600;color:var(--ink)}
+.summary button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink)}
+.toolbar{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem;align-items:end}
+.toolbar label{flex:1;min-width:160px}
+.split{display:grid;grid-template-columns:1fr;gap:1rem}
+@media (min-width:900px){.split{grid-template-columns:1fr 1fr}}
+.list{display:grid;gap:.6rem;align-content:start}
+.item{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:.9rem 1rem;display:grid;gap:.4rem;cursor:pointer;border:2px solid transparent;text-align:left;width:100%}
+.item[aria-current="true"]{border-color:var(--dog)}
+.item .l1{display:flex;justify-content:space-between;gap:.6rem;align-items:center}
+.item .l1 strong{font-family:var(--display);font-weight:600;font-size:1.05rem}
+.item .l2{display:flex;flex-wrap:wrap;gap:.4rem .7rem;font-size:.86rem;color:var(--ink-2);align-items:center}
+.item .l3{font-size:.8rem;color:var(--ink-3)}
+.detail{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:1.2rem;display:grid;gap:.9rem;align-content:start;position:sticky;top:70px}
+@media (max-width:899px){.detail{position:fixed;inset:0;z-index:20;border-radius:0;overflow:auto;padding:max(1rem,env(safe-area-inset-top,0px)) 1rem max(1.5rem,env(safe-area-inset-bottom,0px));display:none} .detail.open{display:grid}}
+.detail h3{font-size:1.3rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.detail .close{display:none;background:none;border:0;font-size:1.4rem;color:var(--ink-2);min-width:44px;min-height:44px} @media (max-width:899px){.detail .close{display:block}}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.25rem .8rem;font-size:.9rem} .kv dt{color:var(--ink-3)} .kv dd{margin:0}
+.actions{display:flex;gap:.6rem;flex-wrap:wrap}
+.hist{font-size:.8rem;color:var(--ink-3);display:grid;gap:.2rem}
+.empty{padding:2rem;text-align:center;color:var(--ink-3);border:1.5px dashed var(--line);border-radius:var(--r)}
+/* Peluditos */
+.pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.8rem}
+.pet{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:grid;grid-template-rows:auto 1fr;border:2px solid transparent;cursor:pointer;text-align:left;padding:0}
+.pet[aria-current="true"]{border-color:var(--dog)}
+.pet img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--line)}
+.pet .b{padding:.7rem .9rem;display:grid;gap:.25rem}
+.pet .b strong{font-family:var(--display)}
+.pet .off{opacity:.5}
+/* Zonas */
+.loc{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:.7rem}
+.loc summary{padding:.8rem 1rem;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:.6rem;font-family:var(--display);font-weight:600;list-style:none;min-height:48px}
+.loc summary::-webkit-details-marker{display:none}
+.loc .body{padding:0 1rem 1rem;display:grid;gap:.5rem}
+.upz{display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:center;padding:.4rem 0;border-top:1px solid var(--line);font-size:.92rem}
+.upz select{min-height:38px;padding:.3rem .6rem;width:auto;font-size:14px}
+.upz small{color:var(--ink-3);display:block}
+.bulk{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;font-size:.85rem;color:var(--ink-2)}
+.bulk button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:.2rem .7rem;min-height:32px;font-size:.82rem}
+.mini{display:flex;gap:.4rem;flex-wrap:wrap} .mini span{background:var(--line);border-radius:999px;padding:.15rem .6rem;font-size:.8rem;display:inline-flex;gap:.3rem;align-items:center} .mini span button{background:none;border:0;color:var(--stop);padding:0 .1rem;min-height:0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pawicon" viewBox="0 0 24 24"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.6"/><ellipse cx="5.2" cy="10.5" rx="2.2" ry="2.8" transform="rotate(-20 5.2 10.5)"/><ellipse cx="9.3" cy="6.3" rx="2.2" ry="2.9" transform="rotate(-8 9.3 6.3)"/><ellipse cx="14.7" cy="6.3" rx="2.2" ry="2.9" transform="rotate(8 14.7 6.3)"/><ellipse cx="18.8" cy="10.5" rx="2.2" ry="2.8" transform="rotate(20 18.8 10.5)"/></symbol>
+  <symbol id="logo" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M32 58 C10 42 4 30 4 20 A13 13 0 0 1 32 12 A13 13 0 0 1 60 20 C60 30 54 42 32 58Z"/><path d="M32 50 C16 38 11 29 11 21 A9 9 0 0 1 32 17 A9 9 0 0 1 53 21 C53 29 48 38 32 50Z" stroke-dasharray="6 3"/><path d="M32 42 C22 34 18 28 18 22 A6 6 0 0 1 32 21 A6 6 0 0 1 46 22 C46 28 42 34 32 42Z" stroke-dasharray="4 3"/></g><ellipse cx="32" cy="31" rx="7" ry="6" fill="#D8782E"/><circle cx="27" cy="28" r="1.3" fill="#1F1B18"/><circle cx="37" cy="28" r="1.3" fill="#1F1B18"/><path d="M29 33 Q32 36 35 33" fill="none" stroke="#1F1B18" stroke-width="1.3" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- ============ LOGIN ============ -->
+<section class="login" id="login">
+  <form class="card" id="loginform">
+    <div class="brand"><svg><use href="#logo"/></svg>Panel de la fundación</div>
+    <p style="margin:0;color:var(--ink-2);font-size:.92rem">Entra con el correo autorizado por Huellita Feliz.</p>
+    <label>Correo<input id="l-email" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input id="l-pass" type="password" autocomplete="current-password"></label>
+    <div class="msg" id="l-msg"></div>
+    <button class="btn" type="submit" id="l-in"><svg class="paw"><use href="#pawicon"/></svg>Entrar</button>
+    <div class="actions" style="justify-content:space-between">
+      <button class="btn ghost sm" type="button" id="l-magic">Enviarme un enlace al correo</button>
+      <button class="btn ghost sm" type="button" id="l-signup">Crear mi contraseña</button>
+    </div>
+  </form>
+</section>
+
+<!-- ============ APP ============ -->
+<div class="app" id="app">
+  <header class="top"><div class="wrap">
+    <div class="brand"><svg><use href="#logo"/></svg>Huellita Feliz</div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-v="solicitudes">Solicitudes</button>
+      <button class="tab" role="tab" aria-selected="false" data-v="peluditos">Peluditos</button>
+      <button class="tab" role="tab" aria-selected="false" data-v="zonas">Zonas</button>
+      <button class="tab" role="tab" aria-selected="false" data-v="ajustes">Ajustes</button>
+    </nav>
+    <div class="who"><span id="who"></span><button type="button" id="logout">Salir</button></div>
+  </div></header>
+
+  <main class="wrap">
+    <div class="msg" id="g-msg" style="margin-bottom:1rem"></div>
+
+    <!-- ---------- SOLICITUDES ---------- -->
+    <section class="view show" id="v-solicitudes">
+      <div class="summary" id="summary"></div>
+      <div class="toolbar">
+        <label>Buscar<input id="q" type="search" placeholder="Nombre, teléfono, peludito, barrio…"></label>
+        <label>Orden<select id="orden"><option value="fecha">Más recientes</option><option value="puntaje">Mayor puntaje</option></select></label>
+        <button class="btn ghost sm" type="button" id="reload">Actualizar</button>
+      </div>
+      <div class="split">
+        <div class="list" id="list"></div>
+        <aside class="detail" id="detail"><div class="empty">Toca una solicitud para verla.</div></aside>
+      </div>
+    </section>
+
+    <!-- ---------- PELUDITOS ---------- -->
+    <section class="view" id="v-peluditos">
+      <div class="toolbar">
+        <h2 style="font-size:1.3rem;flex:1">Peluditos</h2>
+        <button class="btn sm" type="button" id="newpet"><svg class="paw"><use href="#pawicon"/></svg>Agregar peludito</button>
+      </div>
+      <div class="split">
+        <div class="pets" id="pets"></div>
+        <aside class="detail" id="petdetail"><div class="empty">Toca un peludito para editarlo, o agrega uno nuevo.</div></aside>
+      </div>
+    </section>
+
+    <!-- ---------- ZONAS ---------- -->
+    <section class="view" id="v-zonas">
+      <p style="color:var(--ink-2);margin:0 0 1rem;max-width:62ch">Cada UPZ tiene un estado: <span class="pill go">Entrega activa</span> <span class="pill wait">Depende del barrio</span> <span class="pill stop">Sin entregas</span>. Los cambios se ven en el sitio de inmediato. En las zonas amarillas puedes listar los barrios donde no se entrega: el formulario responde solo.</p>
+      <div id="zonas"></div>
+      <h3 style="margin:1.2rem 0 .5rem">Barrios sin entrega (dentro de zonas amarillas)</h3>
+      <div class="row" style="align-items:end">
+        <label>Barrio<input id="bb-nombre" placeholder="Ej. Lisboa"></label>
+        <label>Localidad<select id="bb-loc"></select></label>
+      </div>
+      <div class="actions" style="margin:.6rem 0 1rem"><button class="btn sm" type="button" id="bb-add">Agregar barrio</button></div>
+      <div class="mini" id="bb-list"></div>
+    </section>
+
+    <!-- ---------- AJUSTES ---------- -->
+    <section class="view" id="v-ajustes">
+      <div class="split">
+        <form class="detail" style="position:static" id="cfgform">
+          <h3>Avisos automáticos</h3>
+          <label>URL del webhook de n8n (WhatsApp)<input id="c-n8n" placeholder="https://tu-n8n.com/webhook/huellita-solicitud"></label>
+          <label>WhatsApp de la fundación (para recibir avisos)<input id="c-wa" placeholder="573001234567" inputmode="numeric"></label>
+          <label>Horas de respuesta prometidas<input id="c-horas" inputmode="numeric"></label>
+          <div class="msg" id="c-msg"></div>
+          <div class="actions"><button class="btn" type="submit">Guardar ajustes</button><button class="btn ghost" type="button" id="c-test">Probar aviso</button></div>
+        </form>
+        <div class="detail" style="position:static">
+          <h3>Personas con acceso</h3>
+          <p style="margin:0;font-size:.88rem;color:var(--ink-2)">Solo estos correos pueden ver y gestionar solicitudes. Cada persona crea su contraseña desde la pantalla de entrada.</p>
+          <div class="mini" id="admins"></div>
+          <div class="row" style="align-items:end">
+            <label>Correo<input id="a-email" type="email"></label>
+            <label>Nombre<input id="a-nombre"></label>
+          </div>
+          <div class="actions"><button class="btn sm" type="button" id="a-add">Dar acceso</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  var CFG=window.HF_CONFIG||{};
+  var sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey);
+  var $=function(id){return document.getElementById(id)};
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function msg(id,text,kind){var m=$(id); m.className='msg show '+(kind||'info'); m.textContent=text; if(kind==='ok') setTimeout(function(){m.classList.remove('show')},3500);}
+  function fecha(s){var d=new Date(s); return d.toLocaleDateString('es-CO',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});}
+  function hace(s){var m=Math.round((Date.now()-new Date(s))/60000); if(m<60) return 'hace '+m+' min'; var h=Math.round(m/60); if(h<48) return 'hace '+h+' h'; return 'hace '+Math.round(h/24)+' días';}
+  var ESTADOS={nueva:'Nueva',preaprobada:'Preaprobada',entrevista:'Entrevista',visita:'Visita agendada',adoptado:'Adoptado',rechazada:'No aprobada',lista_espera:'Lista de espera'};
+  var ZLABEL={go:'Entrega activa',wait:'Depende del barrio',stop:'Sin entregas'};
+  var TXT={vivienda:{casa:'Casa',apto:'Apartamento',finca:'Finca o lote'},horas:{'0-4':'0 a 4 h solo','4-8':'4 a 8 h solo','8+':'Más de 8 h solo'},otros:{no:'Sin otros animales','si-ester':'Otros animales esterilizados','si-no':'Otros animales sin esterilizar'},arriendo:{propia:'Vivienda propia',si:'Arriendo, permite mascotas',nose:'Arriendo, no ha preguntado'}};
+
+  /* ---------- Sesión ---------- */
+  var user=null;
+  function pre(e){e.preventDefault();}
+  $('loginform').addEventListener('submit',function(e){ pre(e);
+    var email=$('l-email').value.trim(), pass=$('l-pass').value;
+    if(!pass){ msg('l-msg','Escribe tu contraseña, o pide un enlace al correo.','err'); return; }
+    sb.auth.signInWithPassword({email:email,password:pass}).then(function(r){ if(r.error) msg('l-msg','No pudimos entrar: '+r.error.message,'err'); });
+  });
+  $('l-magic').addEventListener('click',function(){
+    var email=$('l-email').value.trim(); if(!email){ msg('l-msg','Escribe tu correo primero.','err'); return; }
+    sb.auth.signInWithOtp({email:email,options:{emailRedirectTo:location.href.split('#')[0]}}).then(function(r){ msg('l-msg',r.error?'No se pudo enviar: '+r.error.message:'Te enviamos un enlace a '+email+'. Ábrelo desde este mismo dispositivo.',r.error?'err':'ok'); });
+  });
+  $('l-signup').addEventListener('click',function(){
+    var email=$('l-email').value.trim(), pass=$('l-pass').value;
+    if(!email||pass.length<8){ msg('l-msg','Escribe tu correo y una contraseña de mínimo 8 caracteres; luego toca "Crear mi contraseña".','err'); return; }
+    sb.auth.signUp({email:email,password:pass,options:{emailRedirectTo:location.href.split('#')[0]}}).then(function(r){
+      if(r.error){ msg('l-msg',r.error.message,'err'); return; }
+      msg('l-msg',(r.data.session?'Listo, entrando…':'Revisa tu correo para confirmar la cuenta y luego entra con tu contraseña.'),'ok');
+    });
+  });
+  $('logout').addEventListener('click',function(){ sb.auth.signOut(); });
+  sb.auth.onAuthStateChange(function(ev,session){
+    user=session?session.user:null;
+    if(!user){ $('app').classList.remove('show'); $('login').style.display='grid'; return; }
+    sb.rpc('is_admin').then(function(r){
+      if(r.error||!r.data){ $('login').style.display='grid'; $('app').classList.remove('show'); msg('l-msg','Entraste como '+user.email+', pero ese correo no tiene acceso al panel. Pide a la fundación que te lo dé en Ajustes.','err'); sb.auth.signOut(); return; }
+      $('login').style.display='none'; $('app').classList.add('show'); $('who').textContent=user.email; arranque();
+    });
+  });
+
+  /* ---------- Navegación ---------- */
+  document.querySelectorAll('.tab').forEach(function(t){ t.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')}); t.setAttribute('aria-selected','true');
+    document.querySelectorAll('.view').forEach(function(v){v.classList.remove('show')}); $('v-'+t.dataset.v).classList.add('show');
+    if(t.dataset.v==='peluditos') cargarPets(); if(t.dataset.v==='zonas') cargarZonas(); if(t.dataset.v==='ajustes') cargarAjustes();
+  });});
+  var started=false;
+  function arranque(){ if(started) return; started=true; cargarSolicitudes(); }
+
+  /* ---------- Solicitudes ---------- */
+  var SOL=[], filtro='activas', sel=null;
+  function cargarSolicitudes(){
+    sb.from('solicitudes').select('*').order('created_at',{ascending:false}).limit(500).then(function(r){
+      if(r.error){ msg('g-msg','No pudimos cargar las solicitudes: '+r.error.message,'err'); return; }
+      SOL=r.data; renderSummary(); renderList(); if(sel) abrir(sel.id,true);
+    });
+  }
+  $('reload').addEventListener('click',cargarSolicitudes);
+  function renderSummary(){
+    var c={}; SOL.forEach(function(s){c[s.estado]=(c[s.estado]||0)+1;});
+    var activas=SOL.filter(function(s){return ['nueva','preaprobada','entrevista','visita'].indexOf(s.estado)>-1}).length;
+    var html='<button type="button" data-f="activas" aria-pressed="'+(filtro==='activas')+'">Por atender <b>'+activas+'</b></button>';
+    Object.keys(ESTADOS).forEach(function(k){ html+='<button type="button" data-f="'+k+'" aria-pressed="'+(filtro===k)+'">'+ESTADOS[k]+' <b>'+(c[k]||0)+'</b></button>'; });
+    html+='<button type="button" data-f="todas" aria-pressed="'+(filtro==='todas')+'">Todas <b>'+SOL.length+'</b></button>';
+    $('summary').innerHTML=html;
+  }
+  $('summary').addEventListener('click',function(e){var b=e.target.closest('[data-f]'); if(b){filtro=b.dataset.f; renderSummary(); renderList();}});
+  $('q').addEventListener('input',renderList); $('orden').addEventListener('change',renderList);
+  function renderList(){
+    var q=$('q').value.trim().toLowerCase();
+    var list=SOL.filter(function(s){
+      if(filtro==='activas'&&['nueva','preaprobada','entrevista','visita'].indexOf(s.estado)<0) return false;
+      if(filtro!=='activas'&&filtro!=='todas'&&s.estado!==filtro) return false;
+      if(q){ var hay=[s.nombre,s.telefono,s.animal_nombre,s.barrio,s.localidad,s.upz_nombre,'HF-'+String(s.radicado).padStart(4,'0')].join(' ').toLowerCase(); if(hay.indexOf(q)<0) return false; }
+      return true;
+    });
+    if($('orden').value==='puntaje') list.sort(function(a,b){return b.puntaje-a.puntaje||new Date(b.created_at)-new Date(a.created_at)});
+    $('list').innerHTML=list.length?list.map(function(s){
+      return '<button type="button" class="item" data-id="'+s.id+'" aria-current="'+(sel&&sel.id===s.id)+'"><div class="l1"><strong>'+esc(s.nombre)+'</strong><span class="pill '+s.estado+'">'+ESTADOS[s.estado]+'</span></div><div class="l2"><span>'+esc(s.animal_nombre||'Orientación')+'</span>'+(s.zona_estado?'<span class="pill '+s.zona_estado+'">'+esc(s.upz_nombre||s.localidad||'')+'</span>':'<span>Sin zona</span>')+'<span class="score">'+s.puntaje+'/10</span></div><div class="l3">HF-'+String(s.radicado).padStart(4,'0')+' · '+hace(s.created_at)+(s.barrio?' · '+esc(s.barrio):'')+'</div></button>';
+    }).join(''):'<div class="empty">No hay solicitudes en esta vista.</div>';
+  }
+  $('list').addEventListener('click',function(e){var b=e.target.closest('[data-id]'); if(b) abrir(b.dataset.id);});
+  function waLink(s,texto){ var t=s.telefono.replace(/\D/g,''); if(t.length===10) t='57'+t; return 'https://wa.me/'+t+'?text='+encodeURIComponent(texto); }
+  function abrir(id,silent){
+    sel=SOL.filter(function(s){return s.id===id})[0]; if(!sel) return;
+    if(!silent) renderList();
+    var s=sel, d=$('detail'); d.classList.add('open');
+    var saludo='Hola '+s.nombre.split(' ')[0]+', te escribimos de Adopción Huellita Feliz por tu solicitud HF-'+String(s.radicado).padStart(4,'0')+(s.animal_nombre&&s.animal_nombre!=='Orientación'?' para adoptar a '+s.animal_nombre:'')+'. ';
+    d.innerHTML='<h3><span>'+esc(s.nombre)+'</span><button type="button" class="close" aria-label="Cerrar">×</button></h3>'
+      +'<div class="actions"><span class="pill '+s.estado+'">'+ESTADOS[s.estado]+'</span><span class="pill '+(s.zona_estado||'wait')+'">'+(s.zona_estado?ZLABEL[s.zona_estado]:'Zona sin verificar')+'</span><span class="score">Puntaje '+s.puntaje+'/10</span></div>'
+      +'<dl class="kv"><dt>Radicado</dt><dd>HF-'+String(s.radicado).padStart(4,'0')+' · '+fecha(s.created_at)+'</dd>'
+      +'<dt>WhatsApp</dt><dd><a href="'+waLink(s,saludo)+'" target="_blank" rel="noopener">'+esc(s.telefono)+'</a></dd>'
+      +'<dt>Peludito</dt><dd>'+esc(s.animal_nombre||'Pide orientación')+'</dd>'
+      +'<dt>Zona</dt><dd>'+esc([s.upz_nombre?'UPZ '+s.upz_nombre:null,s.localidad,s.barrio].filter(Boolean).join(' · ')||'—')+(s.direccion?'<br><small>'+esc(s.direccion)+'</small>':'')+(s.lat?' <a href="https://www.google.com/maps?q='+s.lat+','+s.lng+'" target="_blank" rel="noopener"><small>ver mapa</small></a>':'')+'</dd>'
+      +'<dt>Vivienda</dt><dd>'+esc(TXT.vivienda[s.vivienda]||s.vivienda||'—')+'</dd>'
+      +'<dt>Tiempo</dt><dd>'+esc(TXT.horas[s.horas_solo]||s.horas_solo||'—')+'</dd>'
+      +'<dt>Animales</dt><dd>'+esc(TXT.otros[s.otros_animales]||s.otros_animales||'—')+'</dd>'
+      +'<dt>Arriendo</dt><dd>'+esc(TXT.arriendo[s.arriendo]||s.arriendo||'—')+'</dd>'
+      +(s.motivo?'<dt>Motivo</dt><dd>'+esc(s.motivo)+'</dd>':'')+'</dl>'
+      +'<label>Estado<select id="d-estado">'+Object.keys(ESTADOS).map(function(k){return '<option value="'+k+'"'+(k===s.estado?' selected':'')+'>'+ESTADOS[k]+'</option>'}).join('')+'</select></label>'
+      +'<label>Notas internas<textarea id="d-notas" placeholder="Qué se habló, qué falta, fecha de visita…">'+esc(s.notas||'')+'</textarea></label>'
+      +'<div class="msg" id="d-msg"></div>'
+      +'<div class="actions"><button type="button" class="btn" id="d-save"><svg class="paw"><use href="#pawicon"/></svg>Guardar</button>'
+      +'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(s,saludo+'¿Podemos conversar un momento?')+'">WhatsApp</a>'
+      +'<button type="button" class="btn danger sm" id="d-del">Eliminar</button></div>'
+      +'<div class="hist" id="d-hist"></div>';
+    d.querySelector('.close').addEventListener('click',function(){d.classList.remove('open')});
+    $('d-save').addEventListener('click',function(){
+      var upd={estado:$('d-estado').value,notas:$('d-notas').value,atendido_por:user.email};
+      sb.from('solicitudes').update(upd).eq('id',s.id).then(function(r){ if(r.error){msg('d-msg','No se guardó: '+r.error.message,'err');return;} Object.assign(s,upd); msg('d-msg','Guardado','ok'); renderSummary(); renderList(); cargarHist(s.id); });
+    });
+    $('d-del').addEventListener('click',function(){
+      if($('d-del').dataset.sure!=='1'){ $('d-del').dataset.sure='1'; $('d-del').textContent='¿Seguro? Toca de nuevo para eliminar'; return; }
+      sb.from('solicitudes').delete().eq('id',s.id).then(function(r){ if(r.error){msg('d-msg',r.error.message,'err');return;} SOL=SOL.filter(function(x){return x.id!==s.id}); sel=null; d.innerHTML='<div class="empty">Solicitud eliminada.</div>'; d.classList.remove('open'); renderSummary(); renderList(); });
+    });
+    cargarHist(s.id);
+  }
+  function cargarHist(id){ sb.from('solicitudes_historial').select('*').eq('solicitud_id',id).order('created_at').then(function(r){ if(r.error||!$('d-hist')) return; $('d-hist').innerHTML=r.data.map(function(h){return '<span>'+fecha(h.created_at)+' · '+ESTADOS[h.estado_anterior]+' → '+ESTADOS[h.estado_nuevo]+(h.por?' · '+esc(h.por):'')+'</span>'}).join(''); }); }
+
+  /* ---------- Peluditos ---------- */
+  var PETS=[], psel=null;
+  function cargarPets(){ sb.from('animales').select('*').order('orden').then(function(r){ if(r.error){msg('g-msg',r.error.message,'err');return;} PETS=r.data; renderPets(); }); }
+  function fotoUrl(f){ return !f?'':(/^https?:/.test(f)?f:f); }
+  function renderPets(){
+    $('pets').innerHTML=PETS.length?PETS.map(function(p){ return '<button type="button" class="pet" data-id="'+esc(p.id)+'" aria-current="'+(psel&&psel.id===p.id)+'"><img src="'+esc(fotoUrl(p.foto))+'" alt="" loading="lazy" class="'+(p.disponible?'':'off')+'"><div class="b"><strong>'+esc(p.nombre)+(p.provisional?' <small>(provisional)</small>':'')+'</strong><span style="font-size:.85rem;color:var(--ink-2)">'+esc(p.edad||'')+(p.grupo?' · '+p.cantidad+' peluditos':'')+'</span><span class="pill '+(p.disponible?'go':'lista_espera')+'">'+(p.disponible?'Publicado':'Oculto')+'</span></div></button>'; }).join(''):'<div class="empty">Aún no hay peluditos.</div>';
+  }
+  $('pets').addEventListener('click',function(e){var b=e.target.closest('[data-id]'); if(b){ psel=PETS.filter(function(p){return p.id===b.dataset.id})[0]; renderPets(); editarPet(psel); }});
+  $('newpet').addEventListener('click',function(){ psel=null; editarPet({id:'',nombre:'',provisional:true,especie:'perro',grupo:false,cantidad:1,edad:'',sexo:'',tamano:'mediano',salud:'Desparasitado y con primera vacuna.',foto:'',descripcion:'',disponible:true,orden:(PETS.length+1)*10}); });
+  function slug(s){ return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+  function editarPet(p){
+    var d=$('petdetail'); d.classList.add('open'); var nuevo=!p.id;
+    d.innerHTML='<h3><span>'+(nuevo?'Nuevo peludito':esc(p.nombre))+'</span><button type="button" class="close" aria-label="Cerrar">×</button></h3>'
+      +(p.foto?'<img src="'+esc(fotoUrl(p.foto))+'" alt="" style="width:120px;aspect-ratio:4/5;object-fit:cover;border-radius:10px">':'')
+      +'<label>Foto (JPG o PNG; se sube a Supabase)<input type="file" id="p-file" accept="image/*"></label>'
+      +'<div class="row"><label>Nombre<input id="p-nombre" value="'+esc(p.nombre)+'"></label><label>Edad<input id="p-edad" value="'+esc(p.edad||'')+'" placeholder="2 meses"></label></div>'
+      +'<div class="row"><label>Especie<select id="p-especie"><option value="perro"'+(p.especie==='perro'?' selected':'')+'>Perro</option><option value="gato"'+(p.especie==='gato'?' selected':'')+'>Gato</option></select></label>'
+      +'<label>Sexo<select id="p-sexo"><option value=""'+(!p.sexo?' selected':'')+'>Sin confirmar</option><option value="hembra"'+(p.sexo==='hembra'?' selected':'')+'>Hembra</option><option value="macho"'+(p.sexo==='macho'?' selected':'')+'>Macho</option></select></label></div>'
+      +'<div class="row"><label>Tamaño adulto<select id="p-tam"><option'+(p.tamano==='pequeño'?' selected':'')+'>pequeño</option><option'+(p.tamano==='mediano'?' selected':'')+'>mediano</option><option'+(p.tamano==='grande'?' selected':'')+'>grande</option></select></label>'
+      +'<label>Cantidad (si es camada)<input id="p-cant" type="number" min="1" value="'+(p.cantidad||1)+'"></label></div>'
+      +'<label>Salud<input id="p-salud" value="'+esc(p.salud||'')+'"></label>'
+      +'<label>Descripción<textarea id="p-desc">'+esc(p.descripcion||'')+'</textarea></label>'
+      +'<label class="check"><input type="checkbox" id="p-prov"'+(p.provisional?' checked':'')+'> Nombre provisional</label>'
+      +'<label class="check"><input type="checkbox" id="p-grupo"'+(p.grupo?' checked':'')+'> Es una camada o pareja</label>'
+      +'<label class="check"><input type="checkbox" id="p-disp"'+(p.disponible?' checked':'')+'> Publicado en el sitio</label>'
+      +'<div class="msg" id="p-msg"></div>'
+      +'<div class="actions"><button type="button" class="btn" id="p-save"><svg class="paw"><use href="#pawicon"/></svg>Guardar</button>'+(nuevo?'':'<button type="button" class="btn danger sm" id="p-del">Eliminar ficha</button>')+'</div>';
+    d.querySelector('.close').addEventListener('click',function(){d.classList.remove('open')});
+    $('p-save').addEventListener('click',function(){
+      var nombre=$('p-nombre').value.trim(); if(!nombre){msg('p-msg','Ponle un nombre (aunque sea provisional).','err');return;}
+      var id=p.id||slug(nombre)+'-'+Date.now().toString(36).slice(-4);
+      var tags=[$('p-especie').value]; var edadTxt=$('p-edad').value.toLowerCase(); if(/mes|semana/.test(edadTxt)) tags.push('cachorro'); if($('p-grupo').checked) tags.push('grupo');
+      var rec={id:id,nombre:nombre,provisional:$('p-prov').checked,especie:$('p-especie').value,grupo:$('p-grupo').checked,cantidad:+$('p-cant').value||1,edad:$('p-edad').value.trim(),sexo:$('p-sexo').value,tamano:$('p-tam').value,salud:$('p-salud').value.trim(),descripcion:$('p-desc').value.trim(),tags:tags,disponible:$('p-disp').checked,orden:p.orden||100,foto:p.foto||null};
+      var file=$('p-file').files[0]; $('p-save').disabled=true;
+      var subir=file?sb.storage.from('fotos').upload(id+'-'+Date.now()+'.'+(file.name.split('.').pop()||'jpg'),file,{upsert:true}).then(function(r){ if(r.error) throw r.error; rec.foto=sb.storage.from('fotos').getPublicUrl(r.data.path).data.publicUrl; }):Promise.resolve();
+      subir.then(function(){ return sb.from('animales').upsert(rec).select().single(); }).then(function(r){ if(r.error) throw r.error; msg('p-msg','Guardado','ok'); $('p-save').disabled=false; cargarPets(); psel=r.data; setTimeout(function(){editarPet(r.data)},600); })
+        .catch(function(e){ $('p-save').disabled=false; msg('p-msg','No se guardó: '+(e.message||e),'err'); });
+    });
+    if(!nuevo) $('p-del').addEventListener('click',function(){ if($('p-del').dataset.sure!=='1'){$('p-del').dataset.sure='1';$('p-del').textContent='¿Seguro? Toca de nuevo';return;} sb.from('animales').delete().eq('id',p.id).then(function(r){ if(r.error){msg('p-msg',r.error.message,'err');return;} psel=null; d.innerHTML='<div class="empty">Ficha eliminada. Si solo era para ocultarla, mejor usa "Publicado".</div>'; d.classList.remove('open'); cargarPets(); }); });
+  }
+
+  /* ---------- Zonas ---------- */
+  var ZON=[], BB=[];
+  function cargarZonas(){
+    Promise.all([sb.from('zonas').select('*').order('localidad').order('nombre'), sb.from('barrios_bloqueados').select('*').order('localidad').order('nombre')]).then(function(rs){
+      if(rs[0].error){msg('g-msg',rs[0].error.message,'err');return;} ZON=rs[0].data; BB=rs[1].data||[]; renderZonas(); renderBB();
+    });
+  }
+  function renderZonas(){
+    var por={}; ZON.forEach(function(z){(por[z.localidad]=por[z.localidad]||[]).push(z);});
+    var locs=Object.keys(por).sort();
+    $('zonas').innerHTML=locs.map(function(l){
+      var zs=por[l], c={go:0,wait:0,stop:0}; zs.forEach(function(z){c[z.estado]++});
+      var resumen=['go','wait','stop'].filter(function(k){return c[k]}).map(function(k){return '<span class="pill '+k+'">'+c[k]+'</span>'}).join(' ');
+      return '<details class="loc"><summary><span>'+esc(l)+' <small style="color:var(--ink-3);font-weight:400">'+zs.length+' UPZ</small></span><span>'+resumen+'</span></summary><div class="body"><div class="bulk">Toda la localidad: <button type="button" data-loc="'+esc(l)+'" data-e="go">Entrega activa</button><button type="button" data-loc="'+esc(l)+'" data-e="wait">Depende del barrio</button><button type="button" data-loc="'+esc(l)+'" data-e="stop">Sin entregas</button></div>'
+        +zs.map(function(z){return '<div class="upz"><div><strong>'+esc(z.nombre)+'</strong> <small>UPZ '+z.upz+'</small></div><select data-upz="'+z.upz+'"><option value="go"'+(z.estado==='go'?' selected':'')+'>Entrega activa</option><option value="wait"'+(z.estado==='wait'?' selected':'')+'>Depende del barrio</option><option value="stop"'+(z.estado==='stop'?' selected':'')+'>Sin entregas</option></select></div>'}).join('')+'</div></details>';
+    }).join('');
+    $('bb-loc').innerHTML=locs.map(function(l){return '<option>'+esc(l)+'</option>'}).join('');
+  }
+  var NOTA={go:'Entrega activa.',wait:'Depende del barrio: la fundación confirma con tu dirección.',stop:'Sin entregas: zona con sobrepoblación de animales en calle.'};
+  $('zonas').addEventListener('change',function(e){ var s=e.target.closest('select[data-upz]'); if(!s) return; var est=s.value;
+    sb.from('zonas').update({estado:est,nota:NOTA[est]}).eq('upz',+s.dataset.upz).then(function(r){ if(r.error){msg('g-msg',r.error.message,'err');return;} ZON.forEach(function(z){if(z.upz===+s.dataset.upz)z.estado=est;}); msg('g-msg','Zona actualizada','ok'); renderZonas(); }); });
+  $('zonas').addEventListener('click',function(e){ var b=e.target.closest('button[data-loc]'); if(!b) return; var est=b.dataset.e;
+    sb.from('zonas').update({estado:est,nota:NOTA[est]}).eq('localidad',b.dataset.loc).then(function(r){ if(r.error){msg('g-msg',r.error.message,'err');return;} ZON.forEach(function(z){if(z.localidad===b.dataset.loc)z.estado=est;}); msg('g-msg',b.dataset.loc+' actualizada','ok'); renderZonas(); }); });
+  function renderBB(){ $('bb-list').innerHTML=BB.length?BB.map(function(b){return '<span>'+esc(b.nombre)+' · '+esc(b.localidad)+' <button type="button" data-del="'+b.id+'" aria-label="Quitar">×</button></span>'}).join(''):'<span style="background:none;color:var(--ink-3)">Ningún barrio listado todavía.</span>'; }
+  $('bb-add').addEventListener('click',function(){ var n=$('bb-nombre').value.trim(); if(!n) return; sb.from('barrios_bloqueados').insert({nombre:n,localidad:$('bb-loc').value}).select().single().then(function(r){ if(r.error){msg('g-msg',r.error.message,'err');return;} BB.push(r.data); $('bb-nombre').value=''; renderBB(); }); });
+  $('bb-list').addEventListener('click',function(e){ var b=e.target.closest('[data-del]'); if(!b) return; sb.from('barrios_bloqueados').delete().eq('id',+b.dataset.del).then(function(r){ if(r.error){msg('g-msg',r.error.message,'err');return;} BB=BB.filter(function(x){return x.id!==+b.dataset.del}); renderBB(); }); });
+
+  /* ---------- Ajustes ---------- */
+  function cargarAjustes(){
+    sb.from('config').select('*').then(function(r){ if(r.error){msg('c-msg',r.error.message,'err');return;} var c={}; r.data.forEach(function(x){c[x.clave]=x.valor}); $('c-n8n').value=c.n8n_webhook_url||''; $('c-wa').value=c.whatsapp_fundacion||''; $('c-horas').value=c.horas_respuesta||'72'; });
+    sb.from('admins').select('*').order('created_at').then(function(r){ if(r.error) return; $('admins').innerHTML=r.data.map(function(a){return '<span>'+esc(a.nombre||'')+' '+esc(a.email)+(a.email.toLowerCase()===user.email.toLowerCase()?'':' <button type="button" data-adel="'+esc(a.email)+'" aria-label="Quitar">×</button>')+'</span>'}).join(''); });
+  }
+  $('cfgform').addEventListener('submit',function(e){ pre(e);
+    var rows=[{clave:'n8n_webhook_url',valor:$('c-n8n').value.trim()},{clave:'whatsapp_fundacion',valor:$('c-wa').value.replace(/\D/g,'')},{clave:'horas_respuesta',valor:$('c-horas').value.trim()||'72'}];
+    sb.from('config').upsert(rows).then(function(r){ msg('c-msg',r.error?'No se guardó: '+r.error.message:'Ajustes guardados',r.error?'err':'ok'); });
+  });
+  $('c-test').addEventListener('click',function(){
+    var url=$('c-n8n').value.trim(); if(!url){msg('c-msg','Primero escribe la URL del webhook.','err');return;}
+    fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({evento:'prueba',nombre:'Prueba desde el panel',telefono:$('c-wa').value,radicado:0,animal:'Princesa',zona_estado:'go',whatsapp_fundacion:$('c-wa').value})}).then(function(r){ msg('c-msg',r.ok?'n8n respondió bien ('+r.status+').':'n8n respondió '+r.status,r.ok?'ok':'err'); }).catch(function(){ msg('c-msg','No se pudo contactar el webhook (revisa la URL o el CORS en n8n).','err'); });
+  });
+  $('a-add').addEventListener('click',function(){ var em=$('a-email').value.trim().toLowerCase(); if(!em) return; sb.from('admins').insert({email:em,nombre:$('a-nombre').value.trim()}).then(function(r){ if(r.error){msg('c-msg',r.error.message,'err');return;} $('a-email').value='';$('a-nombre').value=''; cargarAjustes(); msg('c-msg','Acceso otorgado a '+em+'. Esa persona crea su contraseña en la pantalla de entrada.','ok'); }); });
+  $('admins').addEventListener('click',function(e){ var b=e.target.closest('[data-adel]'); if(!b) return; sb.from('admins').delete().eq('email',b.dataset.adel).then(function(){cargarAjustes();}); });
+})();
+</script>
+</body>
+</html>

@@ -6,10 +6,13 @@ Sitio de la fundación **Adopción Huellita Feliz** (rescate y adopción de perr
 v1.1: intro animada (scrollytelling), catálogo con fotos reales y video, mapa esquemático de zonas de entrega por localidad y formulario de adopción en 3 pasos (peludito → zona → hogar).
 
 ## Stack
-- HTML/CSS/JS en un solo archivo (`index.html`), sin build.
-- Animaciones: GSAP 3.12 + ScrollTrigger (CDN).
-- Tipografías: Fredoka + Nunito Sans (Google Fonts).
-- Despliegue: Vercel (estático).
+- Sitio público: `index.html` + `config.js` + `animales.js` (respaldo local del catálogo) + `data-upz.geojson` (112 UPZ de Bogotá, simplificado desde el repo `mapasbog`). Sin build.
+- Backend: Supabase (proyecto `huellita-feliz`): tablas `animales`, `zonas`, `barrios_bloqueados`, `solicitudes`, `solicitudes_historial`, `config`, `admins`; bucket `fotos`. RLS: el público lee animales/zonas y crea solicitudes; solo los correos de `admins` gestionan.
+- Panel de la fundación: `admin.html` (Supabase Auth; cola de triage, peluditos, zonas, ajustes).
+- Mapa: MapLibre GL + tiles de OpenFreeMap; verificación de dirección con Nominatim (OSM) + point-in-polygon en el navegador.
+- Avisos WhatsApp: trigger de Postgres (`pg_net`) → webhook n8n → WhatsApp Cloud API. Ver `n8n/README.md`.
+- Animaciones: GSAP 3.12 + ScrollTrigger. Tipografías: Fredoka + Nunito Sans.
+- Despliegue: Vercel (estático, auto-deploy desde `main`).
 
 ## Cómo actualizar el catálogo
 Las fichas de los animales viven en `animales.js` (un objeto por animal, con comentarios que explican cada campo). Las fotos van en `img/` como WebP de 800x1000 (vertical 4:5) más una miniatura `-tiny.webp` de 24x30 para la carga progresiva.
@@ -30,11 +33,13 @@ im.save('img/<id>.webp', 'WEBP', quality=78, method=6)
 im.resize((24, 30)).save('img/<id>-tiny.webp', 'WEBP', quality=40)
 ```
 
+## Panel de la fundación
+`https://huellita-feliz.vercel.app/admin.html`. Entra con un correo que esté en la tabla `admins` (se agregan desde Ajustes). Desde el panel se editan los peluditos (con subida de foto), el estado de cada UPZ, los barrios bloqueados y la configuración de avisos.
+
 ## Próximos pasos
 1. Confirmar con la fundación nombres, sexo y edades (hoy varios están marcados como provisionales).
-2. Mapa real por UPZ (MapLibre + GeoJSON de IDECA) y verificación automática de dirección.
-3. Backend en Supabase: tablas `animales`, `solicitudes`, `zonas`; panel de triage para la fundación.
-4. Respuestas automáticas por WhatsApp con n8n.
+2. Conectar n8n + WhatsApp Cloud API (ver `n8n/README.md`).
+3. Plantilla de WhatsApp aprobada por Meta para el primer mensaje al adoptante.
 
 ## Desarrollo local
 Abrir `index.html` en el navegador, o `npx serve .`
