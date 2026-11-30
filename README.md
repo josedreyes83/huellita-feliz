@@ -3,7 +3,7 @@
 Sitio de la fundación **Adopción Huellita Feliz** (rescate y adopción de perros y gatos en Bogotá).
 
 ## Estado
-Prototipo navegable (v1): intro animada (scrollytelling), catálogo de peluditos, mapa esquemático de zonas de entrega por localidad y formulario de adopción en 3 pasos (peludito → zona → hogar).
+v1.1: intro animada (scrollytelling), catálogo con fotos reales y video, mapa esquemático de zonas de entrega por localidad y formulario de adopción en 3 pasos (peludito → zona → hogar).
 
 ## Stack
 - HTML/CSS/JS en un solo archivo (`index.html`), sin build.
@@ -11,8 +11,27 @@ Prototipo navegable (v1): intro animada (scrollytelling), catálogo de peluditos
 - Tipografías: Fredoka + Nunito Sans (Google Fonts).
 - Despliegue: Vercel (estático).
 
+## Cómo actualizar el catálogo
+Las fichas de los animales viven en `animales.js` (un objeto por animal, con comentarios que explican cada campo). Las fotos van en `img/` como WebP de 800x1000 (vertical 4:5) más una miniatura `-tiny.webp` de 24x30 para la carga progresiva.
+
+Para agregar un animal:
+1. Guarda su foto como `img/<id>.webp` (800x1000) y `img/<id>-tiny.webp` (24x30).
+2. Copia un bloque de `animales.js`, cambia `id`, `nombre`, `foto` y los textos.
+3. Haz commit y push a `main`; Vercel publica solo.
+
+Para retirar un animal adoptado pon `disponible: false` (no borres la ficha).
+
+Script de referencia para optimizar fotos (Python + Pillow):
+```python
+from PIL import Image, ImageOps
+im = ImageOps.exif_transpose(Image.open('foto.jpeg'))
+im = ImageOps.fit(im, (800, 1000), Image.LANCZOS, centering=(0.5, 0.45))
+im.save('img/<id>.webp', 'WEBP', quality=78, method=6)
+im.resize((24, 30)).save('img/<id>-tiny.webp', 'WEBP', quality=40)
+```
+
 ## Próximos pasos
-1. Fotos y fichas reales de los animales (hoy son ilustraciones de ejemplo).
+1. Confirmar con la fundación nombres, sexo y edades (hoy varios están marcados como provisionales).
 2. Mapa real por UPZ (MapLibre + GeoJSON de IDECA) y verificación automática de dirección.
 3. Backend en Supabase: tablas `animales`, `solicitudes`, `zonas`; panel de triage para la fundación.
 4. Respuestas automáticas por WhatsApp con n8n.

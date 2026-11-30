@@ -129,8 +129,12 @@ section.block{padding-block:clamp(3.5rem,8vw,6.5rem)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.3rem}
 .pet{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .pet:hover{transform:translateY(-3px)}
-.pet .photo{aspect-ratio:4/3;display:grid;place-items:center;position:relative;overflow:hidden}
-.pet .photo svg{width:62%;height:auto}
+.pet .photo{aspect-ratio:4/5;position:relative;overflow:hidden;background-size:cover;background-position:center}
+.pet .photo img,.pet .photo video{width:100%;height:100%;object-fit:cover;display:block}
+.pet .photo .count{position:absolute;right:.8rem;bottom:.8rem;background:var(--ink);color:var(--paper);border-radius:999px;padding:.25rem .7rem;font-size:.78rem;font-family:var(--display);font-weight:500}
+.pet .prov{font-size:.78rem;color:var(--ink-3)}
+.pet .salud{font-size:.86rem;color:var(--ink-2);display:flex;gap:.4rem;align-items:flex-start}
+.pet .salud .paw{flex:none;margin-top:.2em;color:var(--go)}
 .pet .photo .tag{position:absolute;top:.8rem;left:.8rem;background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(6px);border-radius:999px;padding:.25rem .7rem;font-size:.78rem;font-family:var(--display);font-weight:500}
 .pet .body{padding:1.1rem 1.2rem 1.25rem;display:grid;gap:.55rem;min-width:0}
 .pet h3{font-size:1.35rem;display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
@@ -192,8 +196,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--dog);outline:none;box
 .picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem}
 .pick{border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:.7rem;display:grid;gap:.4rem;justify-items:center;text-align:center;min-height:44px;color:var(--ink);transition:border-color .18s,background .18s,transform .18s cubic-bezier(.2,.8,.2,1)}
 .pick:hover{transform:translateY(-2px)}
-.pick .av{width:72px;height:60px;border-radius:12px;display:grid;place-items:center;overflow:hidden}
-.pick .av svg{width:80%;height:auto}
+.pick .av{width:72px;height:72px;border-radius:12px;display:grid;place-items:center;overflow:hidden}
+.pick .av img{width:100%;height:100%;object-fit:cover;display:block}
 .pick strong{font-family:var(--display);font-weight:600;font-size:1rem;line-height:1.1}
 .pick small{color:var(--ink-3);font-size:.78rem}
 .pick[aria-checked="true"]{border-color:var(--dog);background:var(--dog-soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--dog) 25%,transparent)}
@@ -381,14 +385,14 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
     <div class="sec-head rv">
       <span class="eyebrow">Peluditos en adopción</span>
       <h2>Todos tienen nombre. Les falta apellido.</h2>
-      <p class="lead">Cada uno ya está esterilizado, vacunado y desparasitado. Las fotos de esta vista son ilustrativas; en el sitio real van las fotos de la fundación.</p>
+      <p class="lead">Todos son criollos rescatados en Bogotá. En cada ficha verás su estado de salud y si ya está listo para irse a casa. Los nombres marcados como provisionales los puso la fundación mientras llega su familia.</p>
     </div>
     <div class="filters rv" role="group" aria-label="Filtros">
       <button class="chip" data-f="all" aria-pressed="true">Todos</button>
       <button class="chip" data-f="perro" aria-pressed="false">Perros</button>
       <button class="chip" data-f="gato" aria-pressed="false">Gatos</button>
+      <button class="chip" data-f="grupo" aria-pressed="false">Camadas y parejas</button>
       <button class="chip" data-f="cachorro" aria-pressed="false">Cachorros</button>
-      <button class="chip" data-f="pequeno" aria-pressed="false">Tamaño pequeño</button>
     </div>
     <div class="grid" id="grid"></div>
   </div>
@@ -518,10 +522,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
 <footer>
   <div class="wrap">
     <div><strong style="font-family:var(--display)">Adopción Huellita Feliz</strong> · Bogotá, Colombia<br>Fundación de rescate y adopción de perros y gatos.</div>
-    <div>Prototipo de sitio · Las fotos y nombres de los peluditos son de ejemplo.</div>
+    <div>Síguenos en Instagram: <strong>@adopcionhuellitafeliz</strong></div>
   </div>
 </footer>
 
+<script src="animales.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
@@ -530,23 +535,19 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- Datos de ejemplo ---------- */
-  var PETS = [
-    {n:'Canela', t:'perro', edad:'2 años', tam:'mediano', sexo:'hembra', c:'#D8782E', d:'Rescatada en Suba. Tranquila, le encanta caminar y se lleva bien con gatos.', tags:['perro']},
-    {n:'Mojito', t:'gato', edad:'8 meses', tam:'pequeño', sexo:'macho', c:'#8A8580', d:'Curioso y juguetón. Ideal para apartamento. Ya usa arenero.', tags:['gato','cachorro','pequeno']},
-    {n:'Tomás', t:'perro', edad:'5 años', tam:'grande', sexo:'macho', c:'#5B4A3C', d:'Un abuelo cariñoso que solo quiere un sofá. Perfecto para una familia calmada.', tags:['perro']},
-    {n:'Luna', t:'perro', edad:'4 meses', tam:'pequeño', sexo:'hembra', c:'#E6C9A8', d:'Cachorra criolla, enérgica y muy lista. Necesita alguien con tiempo para educarla.', tags:['perro','cachorro','pequeno']},
-    {n:'Frida', t:'gato', edad:'3 años', tam:'pequeño', sexo:'hembra', c:'#2A2522', d:'Independiente pero mimosa en las noches. Prefiere ser la única gata de la casa.', tags:['gato','pequeno']},
-    {n:'Bruno', t:'perro', edad:'1 año', tam:'mediano', sexo:'macho', c:'#B9834F', d:'Sobrevivió a un atropello y hoy corre como si nada. Fiel y protector.', tags:['perro']}
-  ];
-  function petSVG(p){
-    if(p.t==='gato') return '<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M30 40 L24 12 L46 30 Z" fill="'+p.c+'"/><path d="M90 40 L96 12 L74 30 Z" fill="'+p.c+'"/><ellipse cx="60" cy="56" rx="38" ry="34" fill="'+p.c+'"/><ellipse cx="46" cy="52" rx="4" ry="6" fill="#fff"/><ellipse cx="74" cy="52" rx="4" ry="6" fill="#fff"/><ellipse cx="46" cy="53" rx="2" ry="4.5" fill="#1F1B18"/><ellipse cx="74" cy="53" rx="2" ry="4.5" fill="#1F1B18"/><path d="M56 64 l4 4 l4 -4Z" fill="#E37B86"/><path d="M60 68 q-6 6 -10 2 M60 68 q6 6 10 2" stroke="#1F1B18" stroke-width="2" fill="none" stroke-linecap="round"/><g stroke="#1F1B18" stroke-width="1.5" opacity=".6"><line x1="22" y1="62" x2="44" y2="66"/><line x1="22" y1="70" x2="44" y2="70"/><line x1="98" y1="62" x2="76" y2="66"/><line x1="98" y1="70" x2="76" y2="70"/></g></svg>';
-    return '<svg viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="28" cy="48" rx="12" ry="26" fill="'+p.c+'" transform="rotate(10 28 48)" opacity=".85"/><ellipse cx="92" cy="48" rx="12" ry="26" fill="'+p.c+'" transform="rotate(-10 92 48)" opacity=".85"/><ellipse cx="60" cy="54" rx="38" ry="36" fill="'+p.c+'"/><ellipse cx="60" cy="68" rx="20" ry="14" fill="#fff" opacity=".85"/><ellipse cx="60" cy="62" rx="7" ry="5.5" fill="#1F1B18"/><circle cx="46" cy="46" r="5" fill="#1F1B18"/><circle cx="74" cy="46" r="5" fill="#1F1B18"/><circle cx="47.5" cy="44.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="44.5" r="1.6" fill="#fff"/><path d="M50 74 q10 8 20 0" stroke="#1F1B18" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M56 76 q4 9 8 0" fill="#E37B86"/></svg>';
+  var PETS=(window.ANIMALES||[]).filter(function(a){return a.disponible!==false;}).map(function(a){
+    return {n:a.nombre, id:a.id, t:a.especie, edad:a.edad, tam:a.tamano, sexo:a.sexo||'', salud:a.salud||'', foto:a.foto, tiny:(a.foto||'').replace('.webp','-tiny.webp'), video:a.video, poster:a.poster, d:a.descripcion, prov:!!a.provisional, grupo:!!a.grupo, cant:a.cantidad||1, tags:a.tags||[]};
+  });
+  function petMedia(p,lazy){
+    if(p.video) return '<video src="'+p.video+'" poster="'+(p.poster||'')+'" muted loop playsinline autoplay preload="metadata" aria-label="Video de '+p.n+'"></video>';
+    return '<img src="'+p.foto+'" alt="'+p.n+'" '+(lazy?'loading="lazy" ':'')+'decoding="async" width="800" height="1000">';
   }
   var grid=document.getElementById('grid');
   function renderPets(f){
     var list=PETS.filter(function(p){return f==='all'||p.tags.indexOf(f)>-1;});
     grid.innerHTML = list.length ? list.map(function(p,i){
-      return '<article class="pet rv in" style="--i:'+i+'"><div class="photo" style="background:color-mix(in srgb,'+p.c+' 18%,var(--paper))"><span class="tag">'+(p.t==='gato'?'Gato':'Perro')+'</span>'+petSVG(p)+'</div><div class="body"><h3>'+p.n+'<small>'+p.edad+'</small></h3><div class="meta"><span>'+p.tam+'</span><span>'+p.sexo+'</span><span>esterilizad'+(p.sexo==='hembra'?'a':'o')+'</span></div><p>'+p.d+'</p><a class="btn" href="#adoptar" data-pet="'+p.n+'"><svg class="paw"><use href="#pawicon"/></svg>Quiero conocer a '+p.n+'</a></div></article>';
+      var meta='<span>'+(p.grupo?'tamaño adulto '+p.tam:'tamaño adulto '+p.tam)+'</span>'+(p.sexo?'<span>'+p.sexo+'</span>':'')+(p.grupo?'':'<span>'+(p.t==='gato'?'gato':'perro')+' criollo</span>');
+      return '<article class="pet rv in"><div class="photo" style="background-image:url('+p.tiny+')"><span class="tag">'+(p.grupo?'Camada':(p.t==='gato'?'Gato':'Perro'))+'</span>'+petMedia(p,i>2)+(p.grupo?'<span class="count">'+p.cant+' peluditos</span>':'')+'</div><div class="body"><h3>'+p.n+'<small>'+p.edad+'</small></h3>'+(p.prov?'<span class="prov">Nombre provisional: tú eliges el definitivo.</span>':'')+'<div class="meta">'+meta+'</div><p>'+p.d+'</p>'+(p.salud?'<div class="salud"><svg class="paw"><use href="#pawicon"/></svg><span>'+p.salud+'</span></div>':'')+'<a class="btn" href="#adoptar" data-pet="'+p.n+'"><svg class="paw"><use href="#pawicon"/></svg>Quiero conocer a '+p.n+'</a></div></article>';
     }).join('') : '<div class="empty">Por ahora no hay peluditos con ese filtro. Vuelve pronto o déjanos tu solicitud y te avisamos.</div>';
   }
   renderPets('all');
@@ -560,7 +561,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
   var petInput=document.getElementById('f-pet'), picker=document.getElementById('picker');
   function renderPicker(){
     picker.innerHTML = PETS.map(function(p){
-      return '<button type="button" class="pick" role="radio" aria-checked="false" data-pick="'+p.n+'"><span class="av" style="background:color-mix(in srgb,'+p.c+' 18%,var(--paper))">'+petSVG(p)+'</span><strong>'+p.n+'</strong><small>'+(p.t==='gato'?'Gato':'Perro')+' · '+p.edad+'</small></button>';
+      return '<button type="button" class="pick" role="radio" aria-checked="false" data-pick="'+p.n+'"><span class="av"><img src="'+p.foto+'" alt="" loading="lazy" width="72" height="72"></span><strong>'+p.n+'</strong><small>'+(p.grupo?p.cant+' peluditos':(p.t==='gato'?'Gato':'Perro'))+' · '+p.edad+'</small></button>';
     }).join('') + '<button type="button" class="pick any" role="radio" aria-checked="false" data-pick="orientacion"><span class="av">?</span><strong>Aún no sé</strong><small>Quiero que me orienten</small></button>';
   }
   renderPicker();
