@@ -648,7 +648,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
     var pDb=sb?sb.from('zonas').select('upz,nombre,localidad,estado,nota').then(function(r){return r.error?[]:r.data}):Promise.resolve([]);
     return Promise.all([pGeo,pDb]).then(function(res){
       UPZ=res[0]; res[1].forEach(function(z){ZONAS[z.upz]=z;});
-      UPZ.features.forEach(function(f){var p=f.properties,z=ZONAS[p.upz]; p.estado=z?z.estado:estadoPorLocalidad(p.localidad); p.nota=z?z.nota:NOTA[p.estado]; if(z) p.nombre=z.nombre;
+      UPZ.features.forEach(function(f){var p=f.properties,z=ZONAS[p.upz]; if(z){p.nombre=z.nombre; p.localidad=z.localidad;} p.estado=z?z.estado:estadoPorLocalidad(p.localidad); p.nota=z?z.nota:NOTA[p.estado];
         var L=LOCALIDADES[p.localidad]=LOCALIDADES[p.localidad]||{go:0,wait:0,stop:0}; L[p.estado]++; });
       // selector de localidad
       Object.keys(LOCALIDADES).sort().forEach(function(l){var o=document.createElement('option');o.value=l;o.textContent=l;loc.appendChild(o);});
@@ -757,9 +757,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
     var btn=document.getElementById('send'); btn.classList.add('busy'); btn.textContent='Enviando…';
     var done=function(rad){ btn.classList.remove('busy'); mostrarDone(p,z,rad); };
     if(!sb){ done(null); return; }
-    sb.from('solicitudes').insert(payload).select('radicado').single().then(function(r){
-      if(r.error) throw r.error; done('HF-'+String(r.data.radicado).padStart(4,'0'));
-    }).catch(function(){
+    // Preferimos la función crear_solicitud (devuelve el radicado); si no existe, insert simple.
+    sb.rpc('crear_solicitud',{datos:payload}).then(function(r){
+      if(r.error) return sb.from('solicitudes').insert(payload).then(function(r2){ if(r2.error) throw r2.error; return null; });
+      return r.data;
+    }).then(function(rad){ done(rad?'HF-'+String(rad).padStart(4,'0'):null); }).catch(function(){
       btn.classList.remove('busy'); btn.innerHTML='Enviar solicitud <svg class="paw"><use href="#pawicon"/></svg>';
       var e2=document.getElementById('e2'); e2.textContent='No pudimos guardar tu solicitud en este momento. Intenta de nuevo en un minuto'+(CFG.whatsappFundacion?' o escríbenos por WhatsApp al '+CFG.whatsappFundacion:'')+'.'; e2.classList.add('show');
     });
