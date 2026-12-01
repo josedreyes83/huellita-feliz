@@ -72,7 +72,7 @@ button{font:inherit;cursor:pointer}
 @media (max-width:640px){.nav{display:none}}
 
 /* ---------- Intro scrollytelling ---------- */
-.intro{position:relative;height:420vh}
+.intro{position:relative;height:540vh}
 .stage{position:sticky;top:0;height:100svh;min-height:520px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(180deg,var(--sky-sad) 0%,var(--paper) 100%)}
 .stage .sky{position:absolute;inset:0;background:linear-gradient(180deg,var(--sky-happy) 0%,var(--paper) 100%);opacity:0}
 .stage .wrap{position:relative;width:100%;display:grid;grid-template-columns:1.1fr 1fr;gap:2rem;align-items:center}
@@ -109,6 +109,10 @@ button{font:inherit;cursor:pointer}
 .static .cap:last-child{display:block}
 .static .scroll-hint,.static .trail{display:none}
 .static .scene-art{aspect-ratio:auto}
+#playintro{display:none;position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%)}
+.static #playintro{display:inline-flex}
+#dogwrap{cursor:pointer}
+.pet-hint{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top,0px));transform:translateX(-50%);font-family:var(--display);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);opacity:0;pointer-events:none}
 
 /* ---------- Secciones ---------- */
 section.block{padding-block:clamp(3.5rem,8vw,6.5rem)}
@@ -295,14 +299,36 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
           <g id="box" opacity="1"><path d="M40 292 L60 240 H150 L170 292Z" fill="#B59360"/><path d="M60 240 H150 L140 228 H70Z" fill="#9E7F50"/></g>
           <!-- charco -->
           <ellipse id="puddle" cx="300" cy="300" rx="60" ry="8" fill="#A5A09B" opacity=".8"/>
-          <!-- cama y casa (hogar) -->
+          <!-- parque (juego) -->
+          <g id="park" opacity="0"><ellipse cx="200" cy="302" rx="270" ry="26" fill="#A9CF92"/><g stroke="#6FA55A" stroke-width="3" stroke-linecap="round"><path d="M60 290 l3 -12 M66 290 l4 -9 M300 294 l3 -12 M306 294 l4 -9 M372 288 l3 -11"/></g></g>
+          <!-- cama (hogar) -->
           <g id="home" opacity="0"><ellipse cx="200" cy="300" rx="120" ry="16" fill="#C9865A"/><ellipse cx="200" cy="296" rx="100" ry="10" fill="#E8B48E"/></g>
+          <!-- plato de comida (cuidado) -->
+          <g id="bowl" opacity="0" transform="translate(92,268)"><ellipse cx="0" cy="16" rx="36" ry="9" fill="#9C3A33"/><rect x="-36" y="0" width="72" height="16" rx="5" fill="#C9534A"/><ellipse cx="0" cy="0" rx="36" ry="9" fill="#E06C62"/><g fill="#8A5A2B"><circle cx="-12" cy="-1" r="3.2"/><circle cx="2" cy="-3" r="3.2"/><circle cx="14" cy="0" r="3.2"/><circle cx="-3" cy="2" r="3.2"/></g></g>
+          <!-- persona (compañía) -->
+          <g id="person" opacity="0" transform="translate(332,196)">
+            <circle cx="0" cy="-62" r="23" fill="#E7B08E"/><path d="M-20 -80 q20 -22 42 -4 q-6 -4 -22 -2 q-10 0 -20 6z" fill="#3A2A22"/>
+            <path d="M-32 -36 Q0 -50 32 -36 L38 44 H-38 Z" fill="#3B6EA8"/><path d="M-38 44 H38 L46 76 H-46 Z" fill="#2E2823"/>
+            <path id="arm" d="M-28 -22 Q-70 -14 -104 -8" stroke="#E7B08E" stroke-width="14" stroke-linecap="round" fill="none"/>
+          </g>
+          <!-- gato amigo (juego y compañía) -->
+          <g id="cat" opacity="0" transform="translate(74,262)">
+            <path id="cattail" d="M18 20 Q46 30 40 0" stroke="#5E554D" stroke-width="8" stroke-linecap="round" fill="none"/>
+            <ellipse cx="0" cy="12" rx="22" ry="24" fill="#5E554D"/>
+            <path d="M-16 -22 l-8 -20 l20 10z M16 -22 l8 -20 l-20 10z" fill="#5E554D"/>
+            <ellipse cx="0" cy="-18" rx="19" ry="16" fill="#5E554D"/>
+            <ellipse cx="-7" cy="-20" rx="3.2" ry="4" fill="#C6E26B"/><ellipse cx="7" cy="-20" rx="3.2" ry="4" fill="#C6E26B"/>
+            <ellipse cx="-7" cy="-20" rx="1.2" ry="3.4" fill="#1F1B18"/><ellipse cx="7" cy="-20" rx="1.2" ry="3.4" fill="#1F1B18"/>
+            <path d="M-2 -12 l2 2 l2 -2z" fill="#E37B86"/><g stroke="#1F1B18" stroke-width="1.2" opacity=".6"><path d="M-10 -11 h-12 M-10 -8 h-12 M10 -11 h12 M10 -8 h12"/></g>
+          </g>
+          <!-- pelota (juego) -->
+          <g id="ball" opacity="0" transform="translate(318,272)"><circle r="17" fill="#B5433B"/><path d="M-17 0 Q0 -11 17 0 M-17 0 Q0 11 17 0" stroke="#FBF8F3" stroke-width="3" fill="none"/></g>
           <!-- mano que ayuda -->
           <g id="hand" opacity="0" transform="translate(300,140) rotate(20)">
             <path d="M0 0 C-10 -30 -6 -60 2 -62 C8 -64 10 -40 9 -24 C14 -46 20 -58 26 -56 C32 -54 30 -34 26 -18 C34 -38 42 -44 46 -40 C50 -36 44 -18 38 -6 C48 -18 56 -20 58 -16 C60 -12 54 0 44 10 C34 22 16 30 4 24Z" fill="#E7B08E"/>
           </g>
           <!-- PERRO -->
-          <g id="dog" transform="translate(200,240)">
+          <g id="dogwrap"><g id="dog" transform="translate(200,240)">
             <!-- cola -->
             <path id="tail" d="M-62 -6 Q-90 -4 -92 10" stroke="#8A8580" stroke-width="12" stroke-linecap="round" fill="none"/>
             <!-- patas traseras -->
@@ -310,11 +336,16 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
             <rect id="legb2" x="-36" y="20" width="18" height="40" rx="8" fill="#8A8580"/>
             <!-- cuerpo -->
             <ellipse id="body" cx="-10" cy="10" rx="64" ry="38" fill="#8A8580"/>
+            <!-- cobija (cuidado) -->
+            <path id="blanket" opacity="0" d="M-76 -8 Q-10 -44 56 -6 L60 32 Q-10 50 -74 32 Z" fill="#7FA8D6"/>
+            <path id="blanket2" opacity="0" d="M-70 10 Q-10 -6 54 10" stroke="#5F8EC4" stroke-width="3" fill="none" stroke-dasharray="6 5"/>
             <!-- costillas (delgado) -->
             <g id="ribs" stroke="#6F6A66" stroke-width="3" opacity=".6" stroke-linecap="round"><path d="M-30 -6 q-4 14 0 28"/><path d="M-18 -8 q-4 16 0 32"/><path d="M-6 -8 q-4 16 0 32"/></g>
             <!-- patas delanteras -->
             <rect id="legf1" x="12" y="18" width="18" height="42" rx="8" fill="#8A8580"/>
             <rect id="legf2" x="34" y="18" width="18" height="42" rx="8" fill="#8A8580"/>
+            <!-- vendita (cuidado) -->
+            <g id="bandage" opacity="0"><rect x="10" y="34" width="22" height="11" rx="3" fill="#FBF8F3"/><path d="M21 36 v7 M17.5 39.5 h7" stroke="#B5433B" stroke-width="2" stroke-linecap="round"/></g>
             <!-- collar -->
             <g id="collar" opacity="0"><path d="M30 -14 q22 20 46 4" stroke="#B5433B" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M58 -6 l5 -6 l5 6 l-5 7Z" fill="#FFC861"/></g>
             <!-- cabeza -->
@@ -341,7 +372,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
             </g>
             <!-- corazón flotante -->
             <path id="heart" d="M80 -70 c-6 -12 -24 -8 -22 6 c2 10 14 16 22 24 c8 -8 20 -14 22 -24 c2 -14 -16 -18 -22 -6Z" fill="#D8782E" opacity="0"/>
-          </g>
+          </g></g>
         </svg>
       </div>
       <div class="captions" id="captions">
@@ -356,19 +387,26 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
           <p>Una llamada, una cobija y un viaje al veterinario. El rescate es el primer paso; el camino apenas comienza.</p>
         </div>
         <div class="cap">
-          <span class="eyebrow">Capítulo 3 · Recuperación</span>
-          <h2>Comida, cuidado y tiempo.</h2>
-          <p>Vacunas, desparasitación, esterilización y muchas siestas. Con cada semana recupera peso, pelo y confianza.</p>
+          <span class="eyebrow">Capítulo 3 · Cuidado</span>
+          <h2>Cobija, comida y veterinario.</h2>
+          <p>Vacunas, desparasitación y muchas siestas. Con cada semana recupera peso, pelo y confianza.</p>
         </div>
         <div class="cap">
-          <span class="eyebrow">Capítulo 4 · Un hogar</span>
+          <span class="eyebrow">Capítulo 4 · Juego</span>
+          <h2>Y un día volvió a jugar.</h2>
+          <p>Una pelota, un parque y un gato que también fue rescatado. Cuando un animal juega, ya está listo para confiar.</p>
+        </div>
+        <div class="cap">
+          <span class="eyebrow">Capítulo 5 · Compañía</span>
           <h2>Ahora solo le falta tu huella.</h2>
-          <p>Está sano, feliz y listo para una familia. Tu huella y la suya hacen un mismo corazón.</p>
+          <p>Sano, feliz y con ganas de un sofá compartido. Tu huella y la suya hacen un mismo corazón.</p>
           <a class="btn" href="#catalogo"><svg class="paw"><use href="#pawicon"/></svg>Conocer a los peluditos</a>
         </div>
       </div>
     </div>
     <div class="scroll-hint" id="hint"><svg class="paw"><use href="#pawicon"/></svg>Desliza para seguir sus pasos</div>
+    <div class="pet-hint" id="pethint">Toca al perrito</div>
+    <button type="button" class="btn ghost sm" id="playintro">Ver la historia animada</button>
   </div>
 </section>
 
@@ -551,7 +589,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
 <script>
 (function(){
   document.documentElement.classList.add('js');
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]motion=1/.test(location.search);
+  document.getElementById('playintro').addEventListener('click',function(){ location.href=location.pathname+'?motion=1#inicio'; });
 
   /* ---------- Backend (Supabase) con respaldo local ---------- */
   var CFG=window.HF_CONFIG||{};
@@ -778,14 +817,14 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
     document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
   } else { document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in')}); }
 
-  /* ---------- Intro: scrollytelling ---------- */
+  /* ---------- Intro: scrollytelling en 5 capítulos ---------- */
+  var FINAL={fillBody:'#D8782E',fillEar:'#B45E1E',muzzle:'#F6E1CF',tailUp:'M-62 -6 Q-80 -40 -60 -56',smile:'M0 20 Q14 36 28 20',headUp:'translate(58,-30) rotate(-6)',brow1:'M-20 -14 q8 -6 14 -4',brow2:'M6 -18 q6 -6 12 -4'};
   function finalState(){
-    // Estado final estático (sin motion o sin GSAP)
     var set=function(id,attrs){var el=document.getElementById(id);if(!el)return;for(var k in attrs)el.setAttribute(k,attrs[k]);};
-    ['body','legb1','legb2','legf1','legf2','face'].forEach(function(id){set(id,{fill:'#D8782E'})});
-    set('tail',{stroke:'#D8782E',d:'M-62 -6 Q-80 -40 -60 -56'}); set('ear1',{fill:'#B45E1E'}); set('ear2',{fill:'#B45E1E'}); set('muzzle',{fill:'#F6E1CF'});
-    set('mouth',{d:'M0 20 Q14 36 28 20'}); set('tongue',{opacity:1}); set('tear',{opacity:0}); set('dirt',{opacity:0}); set('ribs',{opacity:0}); set('rain',{opacity:0}); set('box',{opacity:0}); set('puddle',{opacity:0});
-    set('sun',{opacity:1}); set('home',{opacity:1}); set('collar',{opacity:1}); set('heart',{opacity:1}); set('head',{transform:'translate(58,-30) rotate(-6)'}); set('brow1',{d:'M-20 -14 q8 -6 14 -4'}); set('brow2',{d:'M6 -18 q6 -6 12 -4'});
+    ['body','legb1','legb2','legf1','legf2','face'].forEach(function(id){set(id,{fill:FINAL.fillBody})});
+    set('tail',{stroke:FINAL.fillBody,d:FINAL.tailUp}); set('ear1',{fill:FINAL.fillEar}); set('ear2',{fill:FINAL.fillEar}); set('muzzle',{fill:FINAL.muzzle});
+    set('mouth',{d:FINAL.smile}); set('tongue',{opacity:1}); set('tear',{opacity:0}); set('dirt',{opacity:0}); set('ribs',{opacity:0}); set('rain',{opacity:0}); set('box',{opacity:0}); set('puddle',{opacity:0});
+    set('sun',{opacity:1}); set('home',{opacity:1}); set('collar',{opacity:1}); set('heart',{opacity:1}); set('person',{opacity:1}); set('cat',{opacity:1}); set('head',{transform:FINAL.headUp}); set('brow1',{d:FINAL.brow1}); set('brow2',{d:FINAL.brow2});
     document.getElementById('sky').style.opacity=1;
     var caps=document.querySelectorAll('.cap'); caps.forEach(function(c,i){c.style.opacity=i===caps.length-1?1:0;c.style.transform='none';});
     var h=document.getElementById('hint'); if(h) h.style.display='none';
@@ -793,59 +832,80 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
   if(reduced || !window.gsap || !window.ScrollTrigger){ document.documentElement.classList.add('static'); finalState(); return; }
 
   gsap.registerPlugin(ScrollTrigger);
-  // Rastro de huellas: 10 pisadas alternadas cruzando la escena
+  // Rastro de huellas: 12 pisadas alternadas cruzando la escena
   var trail=document.getElementById('trail'), paws=[];
-  for(var i=0;i<10;i++){
+  for(var i=0;i<12;i++){
     var s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('class','paw'); s.innerHTML='<use href="#pawicon"/>';
-    var x=6+i*9, y=78-i*6+(i%2?4:-4); s.style.left=x+'%'; s.style.top=y+'%'; s.style.setProperty('--rot',(i%2? -12: 12)+'deg');
+    var x=5+i*7.6, y=80-i*5.2+(i%2?4:-4); s.style.left=x+'%'; s.style.top=y+'%'; s.style.setProperty('--rot',(i%2? -12: 12)+'deg');
     trail.appendChild(s); paws.push(s);
   }
   var caps=document.querySelectorAll('.cap');
   var tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'.intro',start:'top top',end:'bottom bottom',scrub:0.6}});
-  // Huellas: aparecen de a una a lo largo de todo el scroll
-  paws.forEach(function(p,i){ tl.to(p,{opacity:.85,scale:1,duration:.5,ease:'power2.out'}, i*0.9); });
+  paws.forEach(function(p,i){ tl.to(p,{opacity:.85,scale:1,duration:.4,ease:'power2.out'}, i*0.8); });
   tl.to('#hint',{opacity:0,duration:.4},0);
+  function cap(i,at){ tl.to(caps[i-1],{opacity:0,y:-12,duration:.5},at).to(caps[i],{opacity:1,y:0,duration:.5},at+.45); }
 
-  // Capítulo 2: rescate (mano, deja de llover, cabeza sube un poco)
-  tl.to(caps[0],{opacity:0,y:-12,duration:.6},1.4)
-    .to(caps[1],{opacity:1,y:0,duration:.6},1.9)
-    .to('#hand',{opacity:1,duration:.8},1.8)
-    .to('#rain',{opacity:0,duration:.8},1.8)
-    .to('#tear',{opacity:0,duration:.6},2)
-    .to('#head',{attr:{transform:'translate(58,-24) rotate(8)'},duration:1},1.8);
+  // Cap. 2 · Rescate: aparece la mano, deja de llover, la cabeza sube un poco
+  cap(1,1.4);
+  tl.to('#hand',{opacity:1,duration:.7},1.8).to('#rain',{opacity:0,duration:.8},1.8).to('#tear',{opacity:0,duration:.5},2.1)
+    .to('#head',{attr:{transform:'translate(58,-24) rotate(8)'},duration:.9},1.8);
 
-  // Capítulo 3: recuperación (color, sin costillas ni suciedad, sol, cama)
-  tl.to(caps[1],{opacity:0,y:-12,duration:.6},3.6)
-    .to(caps[2],{opacity:1,y:0,duration:.6},4.1)
-    .to('#hand',{opacity:0,duration:.5},3.6)
-    .to('#box',{opacity:0,duration:.6},3.6)
-    .to('#puddle',{opacity:0,duration:.6},3.6)
-    .to('#home',{opacity:1,duration:.8},4)
-    .to('#sky',{opacity:1,duration:1.2},3.8)
-    .to('#sun',{opacity:1,duration:1},4)
-    .to(['#body','#legb1','#legb2','#legf1','#legf2','#face'],{attr:{fill:'#D8782E'},duration:1.2},3.8)
-    .to(['#ear1','#ear2'],{attr:{fill:'#B45E1E'},duration:1.2},3.8)
-    .to('#muzzle',{attr:{fill:'#F6E1CF'},duration:1.2},3.8)
-    .to('#tail',{attr:{stroke:'#D8782E'},duration:1.2},3.8)
-    .to(['#ribs','#dirt'],{opacity:0,duration:.8},3.9)
-    .to('#body',{attr:{ry:44},duration:1},4)
-    .to('#head',{attr:{transform:'translate(58,-30) rotate(-6)'},duration:1},4)
-    .to('#brow1',{attr:{d:'M-20 -14 q8 -6 14 -4'},duration:.8},4.2)
-    .to('#brow2',{attr:{d:'M6 -18 q6 -6 12 -4'},duration:.8},4.2);
+  // Cap. 3 · Cuidado: cobija, plato, vendita; el pelo recupera color; sale el sol
+  cap(2,3.4);
+  tl.to('#hand',{opacity:0,duration:.4},3.4).to(['#box','#puddle'],{opacity:0,duration:.6},3.4)
+    .to('#sky',{opacity:1,duration:1.2},3.6).to('#sun',{opacity:1,duration:.9},3.8)
+    .to('#home',{opacity:1,duration:.6},3.7)
+    .to(['#blanket','#blanket2'],{opacity:1,duration:.5},3.8).to('#bowl',{opacity:1,y:-6,duration:.5,ease:'back.out(1.6)'},4.0).to('#bandage',{opacity:1,duration:.4},4.1)
+    .to(['#body','#legb1','#legb2','#legf1','#legf2','#face'],{attr:{fill:FINAL.fillBody},duration:1.3},4.0)
+    .to(['#ear1','#ear2'],{attr:{fill:FINAL.fillEar},duration:1.3},4.0).to('#muzzle',{attr:{fill:FINAL.muzzle},duration:1.3},4.0).to('#tail',{attr:{stroke:FINAL.fillBody},duration:1.3},4.0)
+    .to(['#ribs','#dirt'],{opacity:0,duration:.8},4.1).to('#body',{attr:{ry:44},duration:.9},4.2)
+    .to('#head',{attr:{transform:'translate(58,-28) rotate(0)'},duration:.9},4.2)
+    .to('#brow1',{attr:{d:FINAL.brow1},duration:.7},4.4).to('#brow2',{attr:{d:FINAL.brow2},duration:.7},4.4);
 
-  // Capítulo 4: hogar (sonrisa, lengua, collar, cola arriba, corazón)
-  tl.to(caps[2],{opacity:0,y:-12,duration:.6},5.8)
-    .to(caps[3],{opacity:1,y:0,duration:.6},6.3)
-    .to('#mouth',{attr:{d:'M0 20 Q14 36 28 20'},duration:.8},6)
-    .to('#tongue',{opacity:1,duration:.5},6.4)
-    .to('#collar',{opacity:1,duration:.5},6.2)
-    .to('#tail',{attr:{d:'M-62 -6 Q-80 -40 -60 -56'},duration:.8,ease:'back.out(1.4)'},6)
-    .to('#heart',{opacity:1,y:-14,duration:.8,ease:'power2.out'},6.6)
-    .to({},{duration:.8});
+  // Cap. 4 · Juego: parque, pelota, gato; se quita la cobija y la vendita; cola arriba y sonrisa
+  cap(3,5.6);
+  tl.to(['#blanket','#blanket2','#bandage','#home','#bowl'],{opacity:0,duration:.4},5.6)
+    .to('#park',{opacity:1,duration:.7},5.7)
+    .to('#tail',{attr:{d:FINAL.tailUp},duration:.6,ease:'back.out(1.4)'},5.9)
+    .to('#mouth',{attr:{d:FINAL.smile},duration:.6},5.9).to('#tongue',{opacity:1,duration:.4},6.2)
+    .to('#head',{attr:{transform:FINAL.headUp},duration:.6},5.9)
+    .to('#ball',{opacity:1,duration:.3},6.0).to('#cat',{opacity:1,duration:.6},6.4)
+    .to('#dog',{attr:{transform:'translate(200,240) rotate(-7)'},duration:.6},6.1);
 
-  // Cola moviéndose al final (idle, no ligado al scroll)
-  var wag=gsap.to('#tail',{rotation:10,transformOrigin:'0% 50%',duration:.25,yoyo:true,repeat:-1,ease:'sine.inOut',paused:true});
-  ScrollTrigger.create({trigger:'.intro',start:'85% bottom',end:'bottom top',onEnter:function(){wag.play()},onLeaveBack:function(){wag.pause()}});
+  // Cap. 5 · Compañía: persona sentada con la mano en el lomo, collar, corazón; el gato se acerca
+  cap(4,7.8);
+  tl.to('#dog',{attr:{transform:'translate(200,240) rotate(0)'},duration:.5},7.8)
+    .to('#ball',{opacity:0,duration:.3},7.8).to('#park',{opacity:0,duration:.6},7.9).to('#home',{opacity:1,duration:.6},8.0)
+    .to('#person',{opacity:1,duration:.7,ease:'power2.out'},8.0)
+    .to('#cat',{attr:{transform:'translate(112,262)'},duration:.8,ease:'power2.inOut'},8.1)
+    .to('#collar',{opacity:1,duration:.4},8.3)
+    .to('#heart',{opacity:1,y:-14,duration:.7,ease:'power2.out'},8.6)
+    .to({},{duration:1.2});
+
+  /* ----- Vida propia (no ligada al scroll): respirar, parpadear, cola, pelota ----- */
+  gsap.to('#body',{scaleY:1.025,transformOrigin:'50% 100%',duration:1.8,yoyo:true,repeat:-1,ease:'sine.inOut'});
+  (function blink(){ gsap.delayedCall(2.5+Math.random()*3,function(){ gsap.to('#eyes',{scaleY:.12,transformOrigin:'50% 50%',duration:.07,yoyo:true,repeat:1,onComplete:blink}); }); })();
+  var wag=gsap.to('#tail',{rotation:12,transformOrigin:'0% 50%',duration:.22,yoyo:true,repeat:-1,ease:'sine.inOut',paused:true});
+  var bounce=gsap.to('#ball',{y:-34,duration:.42,yoyo:true,repeat:-1,ease:'power1.out',paused:true});
+  var hop=gsap.to('#dogwrap',{y:-16,duration:.34,yoyo:true,repeat:-1,repeatDelay:.5,ease:'power1.out',paused:true});
+  var catTail=gsap.to('#cattail',{rotation:-14,transformOrigin:'0% 100%',duration:.9,yoyo:true,repeat:-1,ease:'sine.inOut',paused:true});
+  ScrollTrigger.create({trigger:'.intro',start:'62% bottom',end:'bottom top',onEnter:function(){wag.play();catTail.play();},onLeaveBack:function(){wag.pause();catTail.pause();}});
+  ScrollTrigger.create({trigger:'.intro',start:'62% bottom',end:'82% bottom',onEnter:function(){bounce.play();hop.play();},onLeave:function(){bounce.pause();hop.pause();gsap.to(['#ball','#dogwrap'],{y:0,duration:.3});},onEnterBack:function(){bounce.play();hop.play();},onLeaveBack:function(){bounce.pause();hop.pause();gsap.to(['#ball','#dogwrap'],{y:0,duration:.3});}});
+
+  /* ----- Caricia: tocar al perrito ----- */
+  var petHint=document.getElementById('pethint');
+  ScrollTrigger.create({trigger:'.intro',start:'88% bottom',onEnter:function(){ gsap.to(petHint,{opacity:1,duration:.5,delay:.6}); gsap.to(petHint,{opacity:0,duration:.5,delay:5}); }});
+  var petting=false;
+  document.getElementById('dogwrap').addEventListener('pointerdown',function(ev){
+    if(petting) return; petting=true; gsap.to(petHint,{opacity:0,duration:.3});
+    var h=document.getElementById('heart');
+    var tl2=gsap.timeline({onComplete:function(){petting=false;}});
+    tl2.to('#dogwrap',{scaleY:.95,scaleX:1.03,transformOrigin:'50% 100%',duration:.16,yoyo:true,repeat:3,ease:'sine.inOut'},0)
+       .fromTo(h,{opacity:0,scale:.5,transformOrigin:'50% 50%',y:0},{opacity:1,scale:1.2,y:-26,duration:.45,ease:'back.out(2)'},0)
+       .to(h,{opacity:0,y:-60,duration:.6,ease:'power2.in'},.5)
+       .to('#tongue',{opacity:1,duration:.1},0);
+    if(wag.paused()){ wag.play(); gsap.delayedCall(1.4,function(){ if(tl.progress()<.62) wag.pause(); }); }
+  });
 
   // Ancla: la nav salta más allá del scrollytelling sin dejar la intro a medias
   document.querySelectorAll('.brand').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});});
