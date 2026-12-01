@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peludito · Adopción Huellita Feliz</title>
+<meta name="description" content="Conoce su historia y aplica para adoptarlo. Adopción Huellita Feliz, Bogotá.">
+<meta property="og:title" content="Adopción Huellita Feliz">
+<meta property="og:description" content="Conoce su historia y aplica para adoptarlo.">
+<meta property="og:image" content="https://huellita-feliz.vercel.app/img/10.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23D8782E'%3E%3Cellipse cx='12' cy='15.5' rx='5.2' ry='4.6'/%3E%3Cellipse cx='5.2' cy='10.5' rx='2.2' ry='2.8'/%3E%3Cellipse cx='9.3' cy='6.3' rx='2.2' ry='2.9'/%3E%3Cellipse cx='14.7' cy='6.3' rx='2.2' ry='2.9'/%3E%3Cellipse cx='18.8' cy='10.5' rx='2.2' ry='2.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;1,6..12,400&display=swap">
+<style>
+:root{
+  --paper:#FBF8F3; --ink:#1F1B18; --ink-2:#5E554D; --ink-3:#9A9088; --line:#E6DFD6;
+  --dog:#D8782E; --dog-deep:#B45E1E; --dog-soft:#F6E1CF;
+  --go:#3F7D4E; --go-soft:#DDEBDF; --wait:#C98B1E; --wait-soft:#F6E8CC; --stop:#B5433B; --stop-soft:#F3DAD7;
+  --card:#FFFFFF; --shadow:0 10px 30px rgba(31,27,24,.08);
+  --display:"Fredoka","Nunito Sans",system-ui,sans-serif; --body:"Nunito Sans","Segoe UI",system-ui,sans-serif; --r:18px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --paper:#171412; --ink:#F3EDE6; --ink-2:#C9BFB5; --ink-3:#8A8078; --line:#2E2823;
+  --dog:#E8893C; --dog-deep:#F2A765; --dog-soft:#3A2819;
+  --go:#7FC08E; --go-soft:#1F3425; --wait:#E0A94A; --wait-soft:#3A2E14; --stop:#E2766E; --stop-soft:#3F1F1D;
+  --card:#211D1A; --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark } }
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance;font-weight:600}
+p{margin:0} a{color:inherit} button{font:inherit;cursor:pointer}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.paw{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:currentColor}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;text-decoration:none;border:0;border-radius:999px;padding:.85rem 1.4rem;font-family:var(--display);font-weight:600;font-size:1rem;background:var(--dog);color:#fff;min-height:44px;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s}
+.btn:hover{background:var(--dog-deep)} .btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)} .btn.ghost:hover{background:var(--card)}
+.eyebrow{font-family:var(--display);font-weight:500;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem;color:var(--dog)}
+.top{position:sticky;top:0;z-index:9;background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:64px}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;font-family:var(--display);font-weight:600;font-size:1.05rem} .brand svg{width:36px;height:36px}
+.back{text-decoration:none;color:var(--ink-2);font-size:.95rem;display:inline-flex;align-items:center;gap:.3rem;min-height:44px}
+
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:2rem;align-items:start;padding-block:1.5rem 2.5rem}
+@media (max-width:820px){.hero{grid-template-columns:1fr;gap:1.2rem}}
+.gallery{display:grid;gap:.6rem}
+.main{aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;background:var(--line);position:relative;box-shadow:var(--shadow)}
+.main img,.main video{width:100%;height:100%;object-fit:cover;display:block}
+.main .tag{position:absolute;top:.9rem;left:.9rem;background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(6px);border-radius:999px;padding:.3rem .8rem;font-size:.8rem;font-family:var(--display);font-weight:500}
+.thumbs{display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.thumbs button{flex:none;width:72px;height:72px;border-radius:12px;overflow:hidden;border:2px solid transparent;padding:0;background:var(--line)}
+.thumbs button[aria-current="true"]{border-color:var(--dog)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.info{display:grid;gap:1.1rem;align-content:start}
+.info h1{font-size:clamp(2.2rem,5vw,3.2rem)}
+.prov{color:var(--ink-3);font-size:.9rem}
+.pills{display:flex;flex-wrap:wrap;gap:.45rem}
+.pill{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.35rem .8rem;font-family:var(--display);font-weight:500;font-size:.86rem;background:var(--card);border:1.5px solid var(--line)}
+.pill.criollo{background:var(--dog-soft);border-color:transparent;color:var(--dog-deep)}
+.lead{color:var(--ink-2);font-size:1.08rem;max-width:58ch}
+.salud{display:flex;gap:.5rem;align-items:flex-start;background:var(--go-soft);color:var(--go);border-radius:12px;padding:.7rem .9rem;font-size:.95rem}
+.salud .paw{flex:none;margin-top:.25em}
+.cta-row{display:flex;gap:.6rem;flex-wrap:wrap}
+
+section.block{padding-block:2.2rem;border-top:1px solid var(--line)}
+section.block h2{font-size:clamp(1.5rem,3vw,2rem);margin-bottom:1rem}
+.story{max-width:62ch;color:var(--ink-2);font-size:1.05rem;display:grid;gap:.8rem}
+.story .meta{font-size:.9rem;color:var(--ink-3)}
+.traits{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.7rem}
+.trait{background:var(--card);border-radius:14px;padding:.9rem 1rem;box-shadow:var(--shadow);display:grid;gap:.2rem}
+.trait small{color:var(--ink-3);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;font-family:var(--display)}
+.trait strong{font-family:var(--display);font-weight:600;font-size:1.05rem}
+.trait.ok strong{color:var(--go)} .trait.no strong{color:var(--stop)} .trait.maybe strong{color:var(--wait)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;counter-reset:s}
+@media (max-width:720px){.steps{grid-template-columns:1fr 1fr}} @media (max-width:420px){.steps{grid-template-columns:1fr}}
+.step{background:var(--card);border-radius:14px;padding:1rem;box-shadow:var(--shadow);display:grid;gap:.3rem}
+.step .paw{color:var(--dog);width:1.6rem;height:1.6rem}
+.step strong{font-family:var(--display)} .step span{font-size:.9rem;color:var(--ink-2)}
+.others{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem}
+.other{text-decoration:none;display:grid;gap:.3rem}
+.other img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block;background:var(--line)}
+.other strong{font-family:var(--display);font-weight:600}
+.other small{color:var(--ink-3)}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:10;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:.7rem max(16px,env(safe-area-inset-right,0px)) calc(.7rem + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sticky .wrap{display:flex;gap:.6rem;align-items:center;justify-content:space-between}
+.sticky .who{font-family:var(--display);font-weight:600;display:none} @media (min-width:600px){.sticky .who{display:block}}
+.sticky .btn{flex:1;max-width:420px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:.6rem 1rem;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .25s}
+.toast.show{opacity:1}
+.empty{padding:3rem 1rem;text-align:center;color:var(--ink-2)}
+footer{color:var(--ink-3);font-size:.9rem;padding-block:2rem}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pawicon" viewBox="0 0 24 24"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.6"/><ellipse cx="5.2" cy="10.5" rx="2.2" ry="2.8" transform="rotate(-20 5.2 10.5)"/><ellipse cx="9.3" cy="6.3" rx="2.2" ry="2.9" transform="rotate(-8 9.3 6.3)"/><ellipse cx="14.7" cy="6.3" rx="2.2" ry="2.9" transform="rotate(8 14.7 6.3)"/><ellipse cx="18.8" cy="10.5" rx="2.2" ry="2.8" transform="rotate(20 18.8 10.5)"/></symbol>
+  <symbol id="logo" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M32 58 C10 42 4 30 4 20 A13 13 0 0 1 32 12 A13 13 0 0 1 60 20 C60 30 54 42 32 58Z"/><path d="M32 50 C16 38 11 29 11 21 A9 9 0 0 1 32 17 A9 9 0 0 1 53 21 C53 29 48 38 32 50Z" stroke-dasharray="6 3"/><path d="M32 42 C22 34 18 28 18 22 A6 6 0 0 1 32 21 A6 6 0 0 1 46 22 C46 28 42 34 32 42Z" stroke-dasharray="4 3"/></g><ellipse cx="32" cy="31" rx="7" ry="6" fill="#D8782E"/><circle cx="27" cy="28" r="1.3" fill="#1F1B18"/><circle cx="37" cy="28" r="1.3" fill="#1F1B18"/><path d="M29 33 Q32 36 35 33" fill="none" stroke="#1F1B18" stroke-width="1.3" stroke-linecap="round"/></symbol>
+</svg>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><svg><use href="#logo"/></svg>Adopción Huellita Feliz</a>
+  <a class="back" href="/#catalogo">← Todos los peluditos</a>
+</div></header>
+
+<main class="wrap" id="main"><div class="empty">Cargando la ficha…</div></main>
+
+<div class="sticky" id="sticky" hidden><div class="wrap"><span class="who" id="s-who"></span><button type="button" class="btn ghost" id="share" aria-label="Compartir">Compartir</button><a class="btn" id="s-cta" href="/#adoptar"><svg class="paw"><use href="#pawicon"/></svg>Quiero conocerlo</a></div></div>
+<div class="toast" id="toast">Enlace copiado</div>
+
+<script src="/config.js"></script>
+<script src="/animales.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  var CFG=window.HF_CONFIG||{}; var sb=null; try{ if(window.supabase&&CFG.supabaseUrl) sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey);}catch(e){}
+  function u(f){ f=String(f||''); return (/^(https?:|\/)/.test(f)||!f)?f:'/'+f; }
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  var id=(location.pathname.match(/\/p\/([^\/?#]+)/)||[])[1]||new URLSearchParams(location.search).get('id')||'';
+  var main=document.getElementById('main');
+  var TR={energia:{tranquilo:['Tranquilo','ok'],moderado:['Moderado','ok'],activo:['Muy activo','maybe']},tri:{si:['Sí','ok'],no:['No','no'],por_conocer:['Por conocer','maybe']}};
+
+  function render(a,todos){
+    var fem=a.sexo==='hembra', nombre=a.nombre, fotos=[a.foto].concat(a.fotos||[]).filter(Boolean).map(u), esGrupo=!!a.grupo;
+    document.title=nombre+' · Adopción Huellita Feliz';
+    var lo=esGrupo?'los':(fem?'la':'lo');
+    var hist=a.historia||a.descripcion||'';
+    var traits=[
+      ['Energía',TR.energia[a.energia]||['Por conocer','maybe']],
+      ['Con niños',TR.tri[a.con_ninos]||['Por conocer','maybe']],
+      ['Con otros perros',TR.tri[a.con_perros]||['Por conocer','maybe']],
+      ['Con gatos',TR.tri[a.con_gatos]||['Por conocer','maybe']],
+      ['Apartamento',a.apto_apartamento===false?['Mejor casa','maybe']:a.apto_apartamento?['Sí, le sirve','ok']:['Por conocer','maybe']],
+      ['Tamaño adulto',[a.tamano||'mediano','ok']]
+    ];
+    main.innerHTML=
+      '<div class="hero"><div class="gallery"><div class="main" id="mainmedia">'+(a.video?'<video src="'+esc(u(a.video))+'" poster="'+esc(u(a.poster||''))+'" muted loop playsinline autoplay></video>':'<img src="'+esc(fotos[0])+'" alt="'+esc(nombre)+'" width="800" height="1000">')+'<span class="tag">'+(esGrupo?'Camada':(a.especie==='gato'?'Gato':'Perro'))+(esGrupo?' · '+a.cantidad+' peluditos':'')+'</span></div>'
+      +(fotos.length>1?'<div class="thumbs">'+fotos.map(function(f,i){return '<button type="button" data-f="'+esc(f)+'" aria-current="'+(i===0)+'"><img src="'+esc(f)+'" alt="" loading="lazy"></button>'}).join('')+'</div>':'')+'</div>'
+      +'<div class="info"><div><span class="eyebrow">'+(esGrupo?'Camada en adopción':'En adopción')+'</span><h1>'+esc(nombre)+'</h1>'+(a.provisional?'<p class="prov">Nombre provisional: tú eliges el definitivo.</p>':'')+'</div>'
+      +'<div class="pills"><span class="pill criollo"><svg class="paw"><use href="#pawicon"/></svg>Criollo con orgullo</span><span class="pill">'+esc(a.edad||'')+'</span>'+(a.sexo?'<span class="pill">'+esc(a.sexo)+'</span>':'')+'<span class="pill">tamaño adulto '+esc(a.tamano||'mediano')+'</span></div>'
+      +'<p class="lead">'+esc(a.descripcion||'')+'</p>'
+      +(a.salud?'<div class="salud"><svg class="paw"><use href="#pawicon"/></svg><span>'+esc(a.salud)+'</span></div>':'')
+      +'<div class="cta-row"><a class="btn" href="/?pet='+encodeURIComponent(a.id)+'#adoptar"><svg class="paw"><use href="#pawicon"/></svg>Quiero conocer'+(esGrupo?'los':fem?'la':'lo')+'</a><button type="button" class="btn ghost" id="share2">Compartir</button></div></div></div>'
+      +'<section class="block"><h2>Su historia</h2><div class="story"><p>'+esc(hist)+'</p>'+(a.rescate_lugar||a.rescate_fecha?'<p class="meta">Rescatad'+(esGrupo?'os':fem?'a':'o')+(a.rescate_lugar?' en '+esc(a.rescate_lugar):'')+(a.rescate_fecha?' · '+new Date(a.rescate_fecha+'T12:00:00').toLocaleDateString('es-CO',{month:'long',year:'numeric'}):'')+'</p>':'')+'</div></section>'
+      +'<section class="block"><h2>Cómo '+(esGrupo?'son':'es')+' en casa</h2><div class="traits">'+traits.map(function(t){return '<div class="trait '+t[1][1]+'"><small>'+t[0]+'</small><strong>'+esc(t[1][0])+'</strong></div>'}).join('')+'</div><p class="story" style="margin-top:.9rem;font-size:.95rem">Lo marcado "por conocer" lo conversamos en la visita: cada hogar es distinto y preferimos no prometer lo que no hemos visto.</p></section>'
+      +'<section class="block"><h2>Qué incluye la adopción</h2><p class="story">'+esc(a.incluye||'Desparasitación, vacunas al día, esterilización y seguimiento el primer mes.')+' La adopción no tiene costo; pedimos un aporte voluntario para seguir rescatando.</p></section>'
+      +'<section class="block"><h2>Qué pasa después de aplicar</h2><div class="steps">'
+      +[['Solicitud','Llenas el formulario en 5 minutos. Confirmación inmediata por WhatsApp.'],['Charla','En máximo 72 horas te escribimos para conocerte y resolver dudas.'],['Visita','Nos vemos con '+esc(nombre)+' para que se conozcan; revisamos el espacio juntos.'],['Entrega','Firmas el acta de adopción y hacemos seguimiento el primer mes.']].map(function(s){return '<div class="step"><svg class="paw"><use href="#pawicon"/></svg><strong>'+s[0]+'</strong><span>'+s[1]+'</span></div>'}).join('')+'</div></section>'
+      +(todos.length?'<section class="block"><h2>Otros peluditos</h2><div class="others">'+todos.map(function(o){return '<a class="other" href="/p/'+encodeURIComponent(o.id)+'"><img src="'+esc(u(o.foto))+'" alt="" loading="lazy"><strong>'+esc(o.nombre)+'</strong><small>'+esc(o.edad||'')+'</small></a>'}).join('')+'</div></section>':'')
+      +'<footer>Adopción Huellita Feliz · Bogotá · Instagram @adopcionhuellitafeliz</footer>';
+    document.getElementById('sticky').hidden=false; document.getElementById('s-who').textContent=nombre;
+    var cta=document.getElementById('s-cta'); cta.href='/?pet='+encodeURIComponent(a.id)+'#adoptar'; cta.innerHTML='<svg class="paw"><use href="#pawicon"/></svg>Quiero conocer'+(esGrupo?'los':fem?'la':'lo');
+    main.addEventListener('click',function(e){var b=e.target.closest('[data-f]'); if(!b) return; document.getElementById('mainmedia').innerHTML='<img src="'+esc(b.dataset.f)+'" alt="'+esc(nombre)+'">'; main.querySelectorAll('.thumbs button').forEach(function(x){x.setAttribute('aria-current',String(x===b))});});
+    var texto=nombre+' busca familia en Bogotá. Mira su historia y aplica aquí: '+location.origin+'/p/'+a.id;
+    function share(){ if(navigator.share){ navigator.share({title:nombre+' · Huellita Feliz',text:texto,url:location.origin+'/p/'+a.id}).catch(function(){}); return; } navigator.clipboard&&navigator.clipboard.writeText(texto).then(function(){var t=document.getElementById('toast');t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1800);}); }
+    document.getElementById('share').addEventListener('click',share); document.getElementById('share2').addEventListener('click',share);
+  }
+  function notFound(){ main.innerHTML='<div class="empty"><h2>No encontramos ese peludito</h2><p>Puede que ya haya encontrado familia. <a href="/#catalogo">Mira quiénes siguen buscando</a>.</p></div>'; }
+  function fromLocal(){ var all=(window.ANIMALES||[]).filter(function(x){return x.disponible!==false}); var a=all.filter(function(x){return x.id===id})[0]; if(!a) return notFound(); render(a, all.filter(function(x){return x.id!==id}).slice(0,6)); }
+  if(!id) return notFound();
+  if(sb){ sb.from('animales').select('*').eq('disponible',true).order('orden').then(function(r){ if(r.error||!r.data||!r.data.length) return fromLocal(); var a=r.data.filter(function(x){return x.id===id})[0]; if(!a) return notFound(); render(a, r.data.filter(function(x){return x.id!==id}).slice(0,6)); }); }
+  else fromLocal();
+})();
+</script>
+</body>
+</html>

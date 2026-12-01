@@ -33,6 +33,11 @@ im.save('img/<id>.webp', 'WEBP', quality=78, method=6)
 im.resize((24, 30)).save('img/<id>-tiny.webp', 'WEBP', quality=40)
 ```
 
+## Páginas
+- `/` portada: intro animada, criollos con orgullo, catálogo, historias de adopción (antes/después, solo si hay publicadas), mapa de zonas y formulario.
+- `/p/<id>` ficha individual del peludito (`peludito.html` vía rewrite en `vercel.json`): galería, historia, cómo es en casa, qué incluye, qué pasa después, compartir.
+- `/admin.html` panel de la fundación.
+
 ## Panel de la fundación
 `https://huellita-feliz.vercel.app/admin.html`. Entra con un correo que esté en la tabla `admins` (se agregan desde Ajustes). Desde el panel se editan los peluditos (con subida de foto), el estado de cada UPZ, los barrios bloqueados y la configuración de avisos.
 

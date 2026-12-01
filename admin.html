@@ -147,6 +147,7 @@ main{padding-block:1.2rem 3rem}
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" aria-selected="true" data-v="solicitudes">Solicitudes</button>
       <button class="tab" role="tab" aria-selected="false" data-v="peluditos">Peluditos</button>
+      <button class="tab" role="tab" aria-selected="false" data-v="historias">Historias</button>
       <button class="tab" role="tab" aria-selected="false" data-v="zonas">Zonas</button>
       <button class="tab" role="tab" aria-selected="false" data-v="ajustes">Ajustes</button>
     </nav>
@@ -179,6 +180,19 @@ main{padding-block:1.2rem 3rem}
       <div class="split">
         <div class="pets" id="pets"></div>
         <aside class="detail" id="petdetail"><div class="empty">Toca un peludito para editarlo, o agrega uno nuevo.</div></aside>
+      </div>
+    </section>
+
+    <!-- ---------- HISTORIAS ---------- -->
+    <section class="view" id="v-historias">
+      <div class="toolbar">
+        <h2 style="font-size:1.3rem;flex:1">Historias de adopción</h2>
+        <button class="btn sm" type="button" id="newhist"><svg class="paw"><use href="#pawicon"/></svg>Nueva historia</button>
+      </div>
+      <p style="color:var(--ink-2);margin:0 0 1rem;max-width:62ch;font-size:.92rem">Foto de cuando llegó y foto de hoy. En el sitio se muestran como "desliza para comparar". Solo salen las marcadas como publicadas.</p>
+      <div class="split">
+        <div class="pets" id="hists"></div>
+        <aside class="detail" id="histdetail"><div class="empty">Toca una historia para editarla, o crea una nueva.</div></aside>
       </div>
     </section>
 
@@ -270,7 +284,7 @@ main{padding-block:1.2rem 3rem}
   document.querySelectorAll('.tab').forEach(function(t){ t.addEventListener('click',function(){
     document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')}); t.setAttribute('aria-selected','true');
     document.querySelectorAll('.view').forEach(function(v){v.classList.remove('show')}); $('v-'+t.dataset.v).classList.add('show');
-    if(t.dataset.v==='peluditos') cargarPets(); if(t.dataset.v==='zonas') cargarZonas(); if(t.dataset.v==='ajustes') cargarAjustes();
+    if(t.dataset.v==='peluditos') cargarPets(); if(t.dataset.v==='historias') cargarHist2(); if(t.dataset.v==='zonas') cargarZonas(); if(t.dataset.v==='ajustes') cargarAjustes();
   });});
   var started=false;
   function arranque(){ if(started) return; started=true; cargarSolicitudes(); }
@@ -354,6 +368,7 @@ main{padding-block:1.2rem 3rem}
   }
   $('pets').addEventListener('click',function(e){var b=e.target.closest('[data-id]'); if(b){ psel=PETS.filter(function(p){return p.id===b.dataset.id})[0]; renderPets(); editarPet(psel); }});
   $('newpet').addEventListener('click',function(){ psel=null; editarPet({id:'',nombre:'',provisional:true,especie:'perro',grupo:false,cantidad:1,edad:'',sexo:'',tamano:'mediano',salud:'Desparasitado y con primera vacuna.',foto:'',descripcion:'',disponible:true,orden:(PETS.length+1)*10}); });
+  function tri(v){ return ['','si','no','por_conocer'].map(function(x){return '<option value="'+x+'"'+((v||'')===x?' selected':'')+'>'+({'':'Por conocer',si:'Sí',no:'No',por_conocer:'Por conocer'}[x])+'</option>'}).join(''); }
   function slug(s){ return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
   function editarPet(p){
     var d=$('petdetail'); d.classList.add('open'); var nuevo=!p.id;
@@ -366,7 +381,15 @@ main{padding-block:1.2rem 3rem}
       +'<div class="row"><label>Tamaño adulto<select id="p-tam"><option'+(p.tamano==='pequeño'?' selected':'')+'>pequeño</option><option'+(p.tamano==='mediano'?' selected':'')+'>mediano</option><option'+(p.tamano==='grande'?' selected':'')+'>grande</option></select></label>'
       +'<label>Cantidad (si es camada)<input id="p-cant" type="number" min="1" value="'+(p.cantidad||1)+'"></label></div>'
       +'<label>Salud<input id="p-salud" value="'+esc(p.salud||'')+'"></label>'
-      +'<label>Descripción<textarea id="p-desc">'+esc(p.descripcion||'')+'</textarea></label>'
+      +'<label>Descripción corta (tarjeta)<textarea id="p-desc">'+esc(p.descripcion||'')+'</textarea></label>'
+      +'<label>Su historia (ficha completa)<textarea id="p-hist" placeholder="Dónde lo encontraron, cómo llegó, cómo está hoy…">'+esc(p.historia||'')+'</textarea></label>'
+      +'<div class="row"><label>Lugar de rescate<input id="p-rlugar" value="'+esc(p.rescate_lugar||'')+'" placeholder="Barrio o localidad"></label><label>Fecha de rescate<input id="p-rfecha" type="date" value="'+esc(p.rescate_fecha||'')+'"></label></div>'
+      +'<div class="row"><label>Energía<select id="p-energia">'+['','tranquilo','moderado','activo'].map(function(v){return '<option value="'+v+'"'+((p.energia||'')===v?' selected':'')+'>'+(v||'Por conocer')+'</option>'}).join('')+'</select></label>'
+      +'<label>Apartamento<select id="p-apto"><option value=""'+(p.apto_apartamento==null?' selected':'')+'>Por conocer</option><option value="si"'+(p.apto_apartamento===true?' selected':'')+'>Sí, le sirve</option><option value="no"'+(p.apto_apartamento===false?' selected':'')+'>Mejor casa</option></select></label></div>'
+      +'<div class="row"><label>Con niños<select id="p-ninos">'+tri(p.con_ninos)+'</select></label><label>Con otros perros<select id="p-perros">'+tri(p.con_perros)+'</select></label></div>'
+      +'<div class="row"><label>Con gatos<select id="p-gatos">'+tri(p.con_gatos)+'</select></label><label>Fotos adicionales<input type="file" id="p-files" accept="image/*" multiple></label></div>'
+      +(p.fotos&&p.fotos.length?'<div class="mini" id="p-fotos">'+p.fotos.map(function(f,i){return '<span><img src="'+esc(f)+'" alt="" style="width:28px;height:28px;object-fit:cover;border-radius:6px"> <button type="button" data-rmf="'+i+'" aria-label="Quitar">×</button></span>'}).join('')+'</div>':'')
+      +'<label>Qué incluye la adopción<input id="p-incluye" value="'+esc(p.incluye||'')+'"></label>'
       +'<label class="check"><input type="checkbox" id="p-prov"'+(p.provisional?' checked':'')+'> Nombre provisional</label>'
       +'<label class="check"><input type="checkbox" id="p-grupo"'+(p.grupo?' checked':'')+'> Es una camada o pareja</label>'
       +'<label class="check"><input type="checkbox" id="p-disp"'+(p.disponible?' checked':'')+'> Publicado en el sitio</label>'
@@ -377,13 +400,51 @@ main{padding-block:1.2rem 3rem}
       var nombre=$('p-nombre').value.trim(); if(!nombre){msg('p-msg','Ponle un nombre (aunque sea provisional).','err');return;}
       var id=p.id||slug(nombre)+'-'+Date.now().toString(36).slice(-4);
       var tags=[$('p-especie').value]; var edadTxt=$('p-edad').value.toLowerCase(); if(/mes|semana/.test(edadTxt)) tags.push('cachorro'); if($('p-grupo').checked) tags.push('grupo');
-      var rec={id:id,nombre:nombre,provisional:$('p-prov').checked,especie:$('p-especie').value,grupo:$('p-grupo').checked,cantidad:+$('p-cant').value||1,edad:$('p-edad').value.trim(),sexo:$('p-sexo').value,tamano:$('p-tam').value,salud:$('p-salud').value.trim(),descripcion:$('p-desc').value.trim(),tags:tags,disponible:$('p-disp').checked,orden:p.orden||100,foto:p.foto||null};
+      var apto=$('p-apto').value; var fotosExtra=(p.fotos||[]).slice();
+      var rec={id:id,nombre:nombre,provisional:$('p-prov').checked,especie:$('p-especie').value,grupo:$('p-grupo').checked,cantidad:+$('p-cant').value||1,edad:$('p-edad').value.trim(),sexo:$('p-sexo').value,tamano:$('p-tam').value,salud:$('p-salud').value.trim(),descripcion:$('p-desc').value.trim(),tags:tags,disponible:$('p-disp').checked,orden:p.orden||100,foto:p.foto||null,
+        historia:$('p-hist').value.trim()||null,rescate_lugar:$('p-rlugar').value.trim()||null,rescate_fecha:$('p-rfecha').value||null,energia:$('p-energia').value||null,apto_apartamento:apto===''?null:apto==='si',con_ninos:$('p-ninos').value||null,con_perros:$('p-perros').value||null,con_gatos:$('p-gatos').value||null,incluye:$('p-incluye').value.trim()||null,fotos:fotosExtra};
       var file=$('p-file').files[0]; $('p-save').disabled=true;
       var subir=file?sb.storage.from('fotos').upload(id+'-'+Date.now()+'.'+(file.name.split('.').pop()||'jpg'),file,{upsert:true}).then(function(r){ if(r.error) throw r.error; rec.foto=sb.storage.from('fotos').getPublicUrl(r.data.path).data.publicUrl; }):Promise.resolve();
-      subir.then(function(){ return sb.from('animales').upsert(rec).select().single(); }).then(function(r){ if(r.error) throw r.error; msg('p-msg','Guardado','ok'); $('p-save').disabled=false; cargarPets(); psel=r.data; setTimeout(function(){editarPet(r.data)},600); })
+      var extras=Array.prototype.slice.call($('p-files').files||[]);
+      var subirExtras=function(){ return extras.reduce(function(pr,f,i){ return pr.then(function(){ return sb.storage.from('fotos').upload(id+'-'+Date.now()+'-'+i+'.'+(f.name.split('.').pop()||'jpg'),f,{upsert:true}).then(function(r){ if(r.error) throw r.error; rec.fotos.push(sb.storage.from('fotos').getPublicUrl(r.data.path).data.publicUrl); }); }); },Promise.resolve()); };
+      subir.then(subirExtras).then(function(){ return sb.from('animales').upsert(rec).select().single(); }).then(function(r){ if(r.error) throw r.error; msg('p-msg','Guardado','ok'); $('p-save').disabled=false; cargarPets(); psel=r.data; setTimeout(function(){editarPet(r.data)},600); })
         .catch(function(e){ $('p-save').disabled=false; msg('p-msg','No se guardó: '+(e.message||e),'err'); });
     });
+    d.addEventListener('click',function(e){ var b=e.target.closest('[data-rmf]'); if(!b) return; p.fotos.splice(+b.dataset.rmf,1); editarPet(p); });
     if(!nuevo) $('p-del').addEventListener('click',function(){ if($('p-del').dataset.sure!=='1'){$('p-del').dataset.sure='1';$('p-del').textContent='¿Seguro? Toca de nuevo';return;} sb.from('animales').delete().eq('id',p.id).then(function(r){ if(r.error){msg('p-msg',r.error.message,'err');return;} psel=null; d.innerHTML='<div class="empty">Ficha eliminada. Si solo era para ocultarla, mejor usa "Publicado".</div>'; d.classList.remove('open'); cargarPets(); }); });
+  }
+
+  /* ---------- Historias de adopción ---------- */
+  var HIST=[], hsel=null;
+  function cargarHist2(){ sb.from('historias').select('*').order('orden').then(function(r){ if(r.error){msg('g-msg',r.error.message,'err');return;} HIST=r.data; renderHist(); }); }
+  function renderHist(){
+    $('hists').innerHTML=HIST.length?HIST.map(function(h){ return '<button type="button" class="pet" data-id="'+esc(h.id)+'" aria-current="'+(hsel&&hsel.id===h.id)+'"><img src="'+esc(h.foto_despues||h.foto_antes||'')+'" alt="" loading="lazy" class="'+(h.publicada?'':'off')+'"><div class="b"><strong>'+esc(h.nombre)+'</strong><span style="font-size:.85rem;color:var(--ink-2)">'+esc(h.familia||'')+'</span><span class="pill '+(h.publicada?'go':'lista_espera')+'">'+(h.publicada?'Publicada':'Borrador')+'</span></div></button>'; }).join(''):'<div class="empty">Aún no hay historias. Crea la primera con una foto de cuando llegó y otra de hoy.</div>';
+  }
+  $('hists').addEventListener('click',function(e){var b=e.target.closest('[data-id]'); if(b){ hsel=HIST.filter(function(h){return h.id===b.dataset.id})[0]; renderHist(); editarHist(hsel); }});
+  $('newhist').addEventListener('click',function(){ hsel=null; editarHist({id:'',nombre:'',nombre_calle:'',familia:'',frase:'',foto_antes:'',foto_despues:'',fecha:'',publicada:false,orden:(HIST.length+1)*10}); });
+  function editarHist(h){
+    var d=$('histdetail'); d.classList.add('open'); var nuevo=!h.id;
+    d.innerHTML='<h3><span>'+(nuevo?'Nueva historia':esc(h.nombre))+'</span><button type="button" class="close" aria-label="Cerrar">×</button></h3>'
+      +'<div class="row"><label>Nombre con el que se adoptó<input id="h-nombre" value="'+esc(h.nombre)+'"></label><label>Cómo lo llamaba la fundación<input id="h-calle" value="'+esc(h.nombre_calle||'')+'"></label></div>'
+      +'<div class="row"><label>Familia (ej. "Familia Rojas, Chapinero")<input id="h-fam" value="'+esc(h.familia||'')+'"></label><label>Fecha de adopción<input id="h-fecha" type="date" value="'+esc(h.fecha||'')+'"></label></div>'
+      +'<label>Frase de la familia (corta)<textarea id="h-frase">'+esc(h.frase||'')+'</textarea></label>'
+      +'<div class="row"><label>Foto de cuando llegó'+(h.foto_antes?'<img src="'+esc(h.foto_antes)+'" alt="" style="width:80px;aspect-ratio:4/5;object-fit:cover;border-radius:8px">':'')+'<input type="file" id="h-antes" accept="image/*"></label><label>Foto de hoy'+(h.foto_despues?'<img src="'+esc(h.foto_despues)+'" alt="" style="width:80px;aspect-ratio:4/5;object-fit:cover;border-radius:8px">':'')+'<input type="file" id="h-despues" accept="image/*"></label></div>'
+      +'<label class="check"><input type="checkbox" id="h-pub"'+(h.publicada?' checked':'')+'> Publicada en el sitio</label>'
+      +'<div class="msg" id="h-msg"></div>'
+      +'<div class="actions"><button type="button" class="btn" id="h-save"><svg class="paw"><use href="#pawicon"/></svg>Guardar</button>'+(nuevo?'':'<button type="button" class="btn danger sm" id="h-del">Eliminar</button>')+'</div>';
+    d.querySelector('.close').addEventListener('click',function(){d.classList.remove('open')});
+    function up(file,suf){ if(!file) return Promise.resolve(null); return sb.storage.from('fotos').upload('historias/'+id()+'-'+suf+'-'+Date.now()+'.'+(file.name.split('.').pop()||'jpg'),file,{upsert:true}).then(function(r){ if(r.error) throw r.error; return sb.storage.from('fotos').getPublicUrl(r.data.path).data.publicUrl; }); }
+    function id(){ return h.id||slug($('h-nombre').value.trim()||'historia')+'-'+Date.now().toString(36).slice(-4); }
+    $('h-save').addEventListener('click',function(){
+      var nombre=$('h-nombre').value.trim(); if(!nombre){msg('h-msg','Escribe el nombre.','err');return;}
+      var rec={id:id(),nombre:nombre,nombre_calle:$('h-calle').value.trim()||null,familia:$('h-fam').value.trim()||null,frase:$('h-frase').value.trim()||null,fecha:$('h-fecha').value||null,publicada:$('h-pub').checked,orden:h.orden||100,foto_antes:h.foto_antes||null,foto_despues:h.foto_despues||null};
+      $('h-save').disabled=true;
+      up($('h-antes').files[0],'antes').then(function(u){ if(u) rec.foto_antes=u; return up($('h-despues').files[0],'despues'); }).then(function(u){ if(u) rec.foto_despues=u;
+        if(rec.publicada&&(!rec.foto_antes||!rec.foto_despues)) throw new Error('Para publicarla necesita las dos fotos.');
+        return sb.from('historias').upsert(rec).select().single(); }).then(function(r){ if(r.error) throw r.error; msg('h-msg','Guardada','ok'); $('h-save').disabled=false; cargarHist2(); hsel=r.data; setTimeout(function(){editarHist(r.data)},600); })
+      .catch(function(e){ $('h-save').disabled=false; msg('h-msg','No se guardó: '+(e.message||e),'err'); });
+    });
+    if(!nuevo) $('h-del').addEventListener('click',function(){ if($('h-del').dataset.sure!=='1'){$('h-del').dataset.sure='1';$('h-del').textContent='¿Seguro? Toca de nuevo';return;} sb.from('historias').delete().eq('id',h.id).then(function(r){ if(r.error){msg('h-msg',r.error.message,'err');return;} hsel=null; d.innerHTML='<div class="empty">Historia eliminada.</div>'; d.classList.remove('open'); cargarHist2(); }); });
   }
 
   /* ---------- Zonas ---------- */

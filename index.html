@@ -127,6 +127,33 @@ section.block{padding-block:clamp(3.5rem,8vw,6.5rem)}
 .step p{color:var(--ink-2);font-size:.98rem}
 .step .note{margin-top:.7rem;font-size:.85rem;color:var(--ink-3)}
 
+/* Historias antes/después */
+.stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.3rem}
+.story-card{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);display:grid}
+.cmp{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--line);user-select:none;touch-action:pan-y}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cmp .after{clip-path:inset(0 0 0 var(--x,50%))}
+.cmp .handle{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;background:#FBF8F3;transform:translateX(-50%);pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.cmp .handle::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#FBF8F3;color:#1F1B18;display:grid;place-items:center;font-size:1.1rem;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.cmp .lbl{position:absolute;bottom:.7rem;font-family:var(--display);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;background:rgba(31,27,24,.65);color:#FBF8F3;padding:.2rem .55rem;border-radius:999px;pointer-events:none}
+.cmp .lbl.a{left:.7rem} .cmp .lbl.b{right:.7rem}
+.story-card .body{padding:1rem 1.2rem 1.2rem;display:grid;gap:.4rem}
+.story-card h3{font-size:1.25rem} .story-card h3 small{font-family:var(--body);font-weight:400;color:var(--ink-3);font-size:.85rem}
+.story-card blockquote{margin:0;color:var(--ink-2);font-style:italic}
+.story-card .fam{font-size:.85rem;color:var(--ink-3)}
+/* Criollos con orgullo */
+.criollo{display:grid;grid-template-columns:1fr 1.1fr;gap:2.5rem;align-items:center}
+@media (max-width:820px){.criollo{grid-template-columns:1fr}}
+.criollo .art{background:var(--dog-soft);border-radius:calc(var(--r) + 8px);padding:1.5rem;display:grid;place-items:center}
+.criollo .art svg{width:min(100%,360px);height:auto}
+.args{display:grid;gap:1rem;counter-reset:a}
+.arg{display:grid;grid-template-columns:auto 1fr;gap:.9rem;align-items:start}
+.arg .paw{width:1.6rem;height:1.6rem;color:var(--dog);margin-top:.15rem}
+.arg strong{font-family:var(--display);font-weight:600;font-size:1.12rem;display:block}
+.arg p{color:var(--ink-2);font-size:.98rem}
+.pet .btn.ghost{margin-top:0}
+.pet .cta2{display:grid;gap:.5rem}
 /* Catálogo */
 .filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.6rem}
 .chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink-2);border-radius:999px;padding:.45rem .95rem;min-height:40px;font-family:var(--display);font-weight:500;font-size:.92rem;transition:all .18s ease-out}
@@ -427,6 +454,41 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
   </div>
 </section>
 
+<!-- ===================== CRIOLLOS ===================== -->
+<section class="block" id="criollos">
+  <div class="wrap criollo">
+    <div class="art rv" aria-hidden="true">
+      <svg viewBox="0 0 400 300">
+        <ellipse cx="200" cy="262" rx="150" ry="18" fill="#C9865A" opacity=".6"/>
+        <g transform="translate(200,200)">
+          <path d="M-62 -6 Q-80 -40 -60 -56" stroke="#D8782E" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <rect x="-58" y="20" width="18" height="40" rx="8" fill="#D8782E"/><rect x="-36" y="20" width="18" height="40" rx="8" fill="#D8782E"/>
+          <ellipse cx="-10" cy="10" rx="64" ry="44" fill="#D8782E"/>
+          <rect x="12" y="18" width="18" height="42" rx="8" fill="#D8782E"/><rect x="34" y="18" width="18" height="42" rx="8" fill="#D8782E"/>
+          <g transform="translate(58,-30) rotate(-6)">
+            <ellipse cx="-26" cy="-8" rx="12" ry="26" fill="#B45E1E" transform="rotate(14 -26 -8)"/><ellipse cx="20" cy="-12" rx="12" ry="26" fill="#B45E1E" transform="rotate(26 20 -12)"/>
+            <ellipse cx="0" cy="0" rx="40" ry="36" fill="#D8782E"/><ellipse cx="12" cy="12" rx="22" ry="16" fill="#F6E1CF"/><ellipse cx="26" cy="6" rx="7" ry="5.5" fill="#2A2522"/>
+            <ellipse cx="-12" cy="-6" rx="5" ry="6" fill="#2A2522"/><ellipse cx="12" cy="-10" rx="5" ry="6" fill="#2A2522"/><circle cx="-10.5" cy="-8" r="1.6" fill="#fff"/><circle cx="13.5" cy="-12" r="1.6" fill="#fff"/>
+            <path d="M0 20 Q14 36 28 20" stroke="#2A2522" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12 26 q6 12 12 0" fill="#E37B86"/>
+          </g>
+          <path d="M30 -14 q22 20 46 4" stroke="#B5433B" stroke-width="7" fill="none" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(96,214)"><path d="M18 20 Q46 30 40 0" stroke="#5E554D" stroke-width="8" stroke-linecap="round" fill="none"/><ellipse cx="0" cy="12" rx="22" ry="24" fill="#5E554D"/><path d="M-16 -22 l-8 -20 l20 10z M16 -22 l8 -20 l-20 10z" fill="#5E554D"/><ellipse cx="0" cy="-18" rx="19" ry="16" fill="#5E554D"/><ellipse cx="-7" cy="-20" rx="3.2" ry="4" fill="#C6E26B"/><ellipse cx="7" cy="-20" rx="3.2" ry="4" fill="#C6E26B"/><ellipse cx="-7" cy="-20" rx="1.2" ry="3.4" fill="#1F1B18"/><ellipse cx="7" cy="-20" rx="1.2" ry="3.4" fill="#1F1B18"/></g>
+      </svg>
+    </div>
+    <div class="rv">
+      <span class="eyebrow">Criollos, con orgullo</span>
+      <h2 style="margin:.4rem 0 .9rem">Preguntan por los de raza. Los criollos siguen esperando.</h2>
+      <p class="lead" style="margin-bottom:1.4rem">En Bogotá, la mayoría de los animales que viven en la calle son criollos. Son también los que menos solicitudes reciben. Tres razones para mirarlos distinto:</p>
+      <div class="args">
+        <div class="arg"><svg class="paw"><use href="#pawicon"/></svg><div><strong>Más sanos, por mezcla.</strong><p>Al no venir de cruces cerrados, tienen menos enfermedades hereditarias y suelen vivir más. Menos veterinario, más paseos.</p></div></div>
+        <div class="arg"><svg class="paw"><use href="#pawicon"/></svg><div><strong>Temperamento a la medida.</strong><p>No hay dos iguales. Por eso te contamos cómo es cada uno en casa y te ayudamos a elegir según tu ritmo, tu espacio y tu familia.</p></div></div>
+        <div class="arg"><svg class="paw"><use href="#pawicon"/></svg><div><strong>Son los que más lo necesitan.</strong><p>Un criollo adoptado es un animal menos en la calle y un cupo libre en la fundación para rescatar al siguiente. Adoptar uno rescata dos.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ===================== CATÁLOGO ===================== -->
 <section class="block" id="catalogo" style="background:var(--card)">
   <div class="wrap">
@@ -443,6 +505,18 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
       <button class="chip" data-f="cachorro" aria-pressed="false">Cachorros</button>
     </div>
     <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<!-- ===================== HISTORIAS ===================== -->
+<section class="block" id="historias" hidden>
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">Ya encontraron familia</span>
+      <h2>Así cambia una vida cuando alguien la elige.</h2>
+      <p class="lead">Desliza cada foto para ver cómo llegaron y cómo están hoy. Todas son historias reales de la fundación.</p>
+    </div>
+    <div class="stories" id="stories"></div>
   </div>
 </section>
 
@@ -610,7 +684,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
     var list=PETS.filter(function(p){return currentFilter==='all'||p.tags.indexOf(currentFilter)>-1;});
     grid.innerHTML = list.length ? list.map(function(p,i){
       var meta='<span>tamaño adulto '+esc(p.tam)+'</span>'+(p.sexo?'<span>'+esc(p.sexo)+'</span>':'')+(p.grupo?'':'<span>'+(p.t==='gato'?'gato':'perro')+' criollo</span>');
-      return '<article class="pet rv in"><div class="photo"'+(p.tiny?' style="background-image:url('+esc(p.tiny)+')"':'')+'><span class="tag">'+(p.grupo?'Camada':(p.t==='gato'?'Gato':'Perro'))+'</span>'+petMedia(p,i>2)+(p.grupo?'<span class="count">'+p.cant+' peluditos</span>':'')+'</div><div class="body"><h3>'+esc(p.n)+'<small>'+esc(p.edad)+'</small></h3>'+(p.prov?'<span class="prov">Nombre provisional: tú eliges el definitivo.</span>':'')+'<div class="meta">'+meta+'</div><p>'+esc(p.d)+'</p>'+(p.salud?'<div class="salud"><svg class="paw"><use href="#pawicon"/></svg><span>'+esc(p.salud)+'</span></div>':'')+'<a class="btn" href="#adoptar" data-pet="'+esc(p.n)+'"><svg class="paw"><use href="#pawicon"/></svg>Quiero conocer a '+esc(p.n)+'</a></div></article>';
+      return '<article class="pet rv in"><div class="photo"'+(p.tiny?' style="background-image:url('+esc(p.tiny)+')"':'')+'><span class="tag">'+(p.grupo?'Camada':(p.t==='gato'?'Gato':'Perro'))+'</span>'+petMedia(p,i>2)+(p.grupo?'<span class="count">'+p.cant+' peluditos</span>':'')+'</div><div class="body"><h3>'+esc(p.n)+'<small>'+esc(p.edad)+'</small></h3>'+(p.prov?'<span class="prov">Nombre provisional: tú eliges el definitivo.</span>':'')+'<div class="meta">'+meta+'</div><p>'+esc(p.d)+'</p>'+(p.salud?'<div class="salud"><svg class="paw"><use href="#pawicon"/></svg><span>'+esc(p.salud)+'</span></div>':'')+'<div class="cta2"><a class="btn ghost" href="/p/'+encodeURIComponent(p.id)+'">Ver su historia</a><a class="btn" href="#adoptar" data-pet="'+esc(p.n)+'"><svg class="paw"><use href="#pawicon"/></svg>Quiero conocer a '+esc(p.n)+'</a></div></div></article>';
     }).join('') : '<div class="empty">Por ahora no hay peluditos con ese filtro. Vuelve pronto o déjanos tu solicitud y te avisamos.</div>';
   }
   renderPets('all');
@@ -628,6 +702,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
     }).join('') + '<button type="button" class="pick any" role="radio" aria-checked="false" data-pick="orientacion"><span class="av">?</span><strong>Aún no sé</strong><small>Quiero que me orienten</small></button>';
   }
   renderPicker();
+  function preselect(){ var q=new URLSearchParams(location.search).get('pet'); if(!q) return; var p=PETS.filter(function(x){return x.id===q})[0]; if(p&&petInput.value!==p.n){ choosePet(p.n); if(location.hash==='#adoptar') setTimeout(function(){document.getElementById('form').scrollIntoView({block:'start'})},300); } }
   function choosePet(name){
     petInput.value=name;
     picker.querySelectorAll('.pick').forEach(function(b){b.setAttribute('aria-checked',String(b.dataset.pick===name));});
@@ -637,6 +712,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
     document.getElementById('leg3').textContent = p ? 'Cuéntanos del hogar que recibirá a '+p.n : 'Cuéntanos del hogar que lo recibirá';
   }
   picker.addEventListener('click',function(e){var b=e.target.closest('[data-pick]'); if(b) choosePet(b.dataset.pick);});
+  preselect();
   grid.addEventListener('click',function(e){
     var a=e.target.closest('[data-pet]'); if(!a) return;
     choosePet(a.dataset.pet); show(1);
@@ -645,9 +721,23 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
   if(sb){
     sb.from('animales').select('*').eq('disponible',true).order('orden').then(function(r){
       if(r.error||!r.data||!r.data.length) return;
-      PETS=r.data.map(toPet); renderPets(); renderPicker(); if(petInput.value) choosePet(petInput.value);
+      PETS=r.data.map(toPet); renderPets(); renderPicker(); if(petInput.value) choosePet(petInput.value); preselect();
     });
   }
+
+  /* ---------- Historias de adopción (antes / después) ---------- */
+  function renderStories(rows){
+    var sec=document.getElementById('historias'), box=document.getElementById('stories');
+    rows=(rows||[]).filter(function(h){return h.publicada&&h.foto_antes&&h.foto_despues});
+    if(!rows.length){ sec.hidden=true; return; }
+    sec.hidden=false;
+    box.innerHTML=rows.map(function(h){
+      var fecha=h.fecha?new Date(h.fecha+'T12:00:00').toLocaleDateString('es-CO',{month:'short',year:'numeric'}):'';
+      return '<article class="story-card rv in"><div class="cmp" style="--x:50%"><img src="'+esc(h.foto_antes)+'" alt="'+esc(h.nombre)+' cuando llegó" loading="lazy"><img class="after" src="'+esc(h.foto_despues)+'" alt="'+esc(h.nombre)+' hoy" loading="lazy"><div class="handle"></div><span class="lbl a">Llegó así</span><span class="lbl b">Hoy</span><input type="range" min="2" max="98" value="50" aria-label="Comparar antes y después de '+esc(h.nombre)+'"></div><div class="body"><h3>'+esc(h.nombre)+(h.nombre_calle?' <small>antes '+esc(h.nombre_calle)+'</small>':'')+'</h3>'+(h.frase?'<blockquote>“'+esc(h.frase)+'”</blockquote>':'')+'<span class="fam">'+esc([h.familia,fecha].filter(Boolean).join(' · '))+'</span></div></article>';
+    }).join('');
+    box.querySelectorAll('.cmp input').forEach(function(r){ r.addEventListener('input',function(){ r.parentNode.style.setProperty('--x',r.value+'%'); }); });
+  }
+  if(sb){ sb.from('historias').select('*').eq('publicada',true).order('orden').then(function(r){ if(!r.error) renderStories(r.data); }); }
 
   /* ---------- Zonas por UPZ ---------- */
   var LABEL={go:'Entrega activa',wait:'Depende del barrio',stop:'Sin entregas'};
