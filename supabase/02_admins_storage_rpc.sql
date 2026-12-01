@@ -1,4 +1,4 @@
--- Migración pendiente de aplicar en Supabase (proyecto huellita-feliz).
+-- APLICADA el 2026-11-30 (con ALTER POLICY en vez de DROP). Se conserva como referencia del esquema.
 -- 1) Administradores por correo  2) Historial de estados  3) Bucket de fotos  4) RPC crear_solicitud
 
 create table if not exists public.admins (
